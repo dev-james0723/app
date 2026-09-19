@@ -6,12 +6,16 @@ import { useAuth } from "@/hooks/use-auth";
 import { useAppStore } from "@/stores/app-store";
 import { OS_BUDDY_PETS } from "@/lib/os-buddy/os-buddy-pets";
 import type { GardenPresentation } from "@/lib/garden/presentation";
+import { GardenPresetPets } from "./GardenPresetPets";
+import { GARDEN_PRESET_PETS } from "@/lib/garden/preset-pets";
 import styles from "./garden-adventure.module.css";
 
 export function GardenPresentationControls({
+  hidePresets = false,
   userId,
   zh,
 }: {
+  hidePresets?: boolean;
   userId: string;
   zh: boolean;
 }) {
@@ -70,7 +74,7 @@ export function GardenPresentationControls({
           aria-label={t("Garden companion", "花園同行夥伴")}
           value={p.pet}
           onChange={(e) =>
-            update({ pet: e.target.value as GardenPresentation["pet"] })
+            update({ pet: e.target.value as GardenPresentation["pet"], buddyVisible: true })
           }
         >
           <option value="account">
@@ -81,6 +85,7 @@ export function GardenPresentationControls({
               {pet.displayName}
             </option>
           ))}
+          {GARDEN_PRESET_PETS.map(p => <option key={p.id} value={`preset:${p.id}`}>{zh ? p.nameZh : p.name}</option>)}
           {pets.data?.pets
             .filter((p) => p.status === "ready" && p.modelUrl)
             .map((p) => (
@@ -90,6 +95,7 @@ export function GardenPresentationControls({
             ))}
         </select>
       </label>
+      {!hidePresets && <GardenPresetPets userId={userId} zh={zh} />}
       <GardenPetLibrary userId={userId} zh={zh} />
       <p>
         {t(
@@ -163,13 +169,16 @@ export function GardenAppearanceSettings() {
   return (
     <section
       className={styles.osSettings}
-      id="garden-controls"
+      id="garden-pets"
       aria-label={zh ? "花園操作與顯示" : "Garden controls and appearance"}
     >
       <h2>
-        {zh ? "My Garden · 操作與顯示" : "My Garden · controls & appearance"}
+        {zh ? "My Garden · 寵物與陪伴" : "My Garden · pets & companions"}
       </h2>
-      <GardenPresentationControls userId={user.id} zh={zh} />
+      <p>{zh ? "選擇一位夥伴會自動開啟花園陪伴。設定儲存在此裝置，進入花園即可見到。" : "Choosing a companion turns on pet visibility. Saved on this device, ready for your next garden visit."}</p>
+      <GardenPresetPets userId={user.id} zh={zh}/>
+      <a href={`/${zh?"zh-hk":"en"}/garden`}>{zh?"帶夥伴去花園 →":"Visit Garden with your companion →"}</a>
+      <details id="garden-controls"><summary>{zh?"更多寵物、操作與天空設定":"More pets, controls & sky settings"}</summary><GardenPresentationControls userId={user.id} zh={zh} hidePresets/></details>
     </section>
   );
 }

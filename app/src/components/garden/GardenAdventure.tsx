@@ -56,9 +56,18 @@ import {
   useGardenInventory,
 } from "@/hooks/use-garden";
 import { useGardenPresentation } from "@/hooks/use-garden-presentation";
+import { findGardenPreset, gardenPresetModel } from "@/lib/garden/preset-pets";
+import { GARDEN_NEIGHBORHOOD_ENABLED } from "@/lib/garden/neighborhood-config";
+import { useGardenNeighborhood } from "@/hooks/use-garden-neighborhood";
+import { nearbyIslandSeat, sitOnIslandSeat, standFromIslandSeat } from "@/lib/garden/island-seating";
+import { GardenWorldEditor } from "./GardenWorldEditor";
+import type { IslandEditorFrame } from "@/lib/garden/island-layout";
+import { gardenPlots, type GardenPlotId } from "@/lib/garden/neighborhood";
+import { GardenNeighborhoodPanel } from "./GardenNeighborhoodPanel";
+import type { NeighborhoodFrame } from "@/lib/garden/neighborhood";
 import { useGardenTilt } from "@/hooks/use-garden-tilt";
 import { GardenTiltControls } from "./GardenTiltControls";
-import { sampleGardenAtmosphere } from "@/lib/garden/presentation";
+import { GARDEN_CAMERA_RANGE, sampleGardenAtmosphere } from "@/lib/garden/presentation";
 import { GardenPresentationControls } from "./GardenPresentationControls";
 import { useGardenAdventure } from "@/hooks/use-garden-adventure";
 import { LIVING_POND_ENABLED } from "@/lib/garden/pond-config";
@@ -194,6 +203,15 @@ function AccountGarden({ userId, day }: { userId: string; day: string }) {
     enterButton = useRef<HTMLButtonElement>(null),
     audioRef = useRef<GardenAudio | null>(null);
   const [snapshot, setSnapshot] = useState(() => createAdventure(day));
+  const neighborhood = useGardenNeighborhood(userId, GARDEN_NEIGHBORHOOD_ENABLED);
+  const neighborhoodRef = useRef<NeighborhoodFrame>(null);
+  useEffect(() => {
+    neighborhoodRef.current = neighborhood.data ? { estate: neighborhood.data.estate, visitors: neighborhood.data.visitors } : null;
+    stateRef.current.land = neighborhood.data?.estate;
+  }, [neighborhood.data]);
+  const [neighborhoodOpen, setNeighborhoodOpen] = useState(false);
+  const [editorPlot,setEditorPlot]=useState<GardenPlotId|null>(null);
+  const editorRef=useRef<IslandEditorFrame>(null);
   const [pondOpen, setPondOpen] = useState(false);
   const pondRef = useRef<PondFrame>({ world: null, open: false, activity: "arrange", anchors: [], selectedSlot: null, ghost: null, route: [], routeVersion: 0, onSlot: null });
   const [entered, setEntered] = useState(false),
@@ -240,6 +258,7 @@ function AccountGarden({ userId, day }: { userId: string; day: string }) {
   }, [atmosphere]);
   const buddy = identity.data;
   const personalPets = useGardenPets(userId);
+  const selectedPreset = findGardenPreset(presentation.pet);
   const selectedPersonalPet = personalPets.data?.pets.find(
     (p) => `custom:${p.id}` === presentation.pet && p.status === "ready",
   );
@@ -251,7 +270,7 @@ function AccountGarden({ userId, day }: { userId: string; day: string }) {
       ? (buddy?.pet ?? "xiaoba")
       : presentation.pet;
   const petName =
-    selectedPersonalPet?.name ??
+    (selectedPreset ? (language.startsWith("zh") ? selectedPreset.nameZh : selectedPreset.name) : undefined) ?? selectedPersonalPet?.name ??
     (presentation.pet.startsWith("custom:")
       ? t("Personal pet", "個人寵物")
       : pet === buddy?.pet
@@ -260,7 +279,7 @@ function AccountGarden({ userId, day }: { userId: string; day: string }) {
           ? "Doge"
           : "Xiaoba");
   const buddyEnabledOverride = useOSBuddyStore((s) => s.osBuddyEnabledOverride);
-  const buddyEnabled = !!buddy?.enabled && buddyEnabledOverride !== false;
+  const buddyEnabled = presentation.pet === "account" ? !!buddy?.enabled && buddyEnabledOverride !== false : true;
   const settings = account.data?.settings ?? defaultAdventureSettings;
   const reduced = !!osReduced || preferences.gentle;
   const sync = useCallback(
@@ -1021,6 +1040,7 @@ function AccountGarden({ userId, day }: { userId: string; day: string }) {
     </div>
   );
   const playing = snapshot.phase === "playing";
+  const nearbySeat=nearbyIslandSeat(snapshot);
   const viewport = (
     <div
       ref={panel}
@@ -1060,12 +1080,14 @@ function AccountGarden({ userId, day }: { userId: string; day: string }) {
             drawRef={drawRef}
             cameraRef={cameraRef}
             pondRef={pondRef}
+            neighborhoodRef={neighborhoodRef}
+            editorRef={editorRef}
             active={entered}
             dark={false}
             atmosphere={atmosphere}
             pet={pet === "doge" ? "doge" : "xiaoba"}
-            personalPetUrl={selectedPersonalPet?.modelUrl ?? undefined}
-            personalPetSelected={presentation.pet.startsWith("custom:")}
+            personalPetUrl={selectedPreset ? gardenPresetModel(selectedPreset.id) : selectedPersonalPet?.modelUrl ?? undefined}
+            personalPetSelected={!!selectedPreset || presentation.pet.startsWith("custom:")}
             onPetModelState={setPetModelState}
             buddyEnabled={buddyEnabled && presentation.buddyVisible}
             plant={plant.data?.plant_type ?? "sunflower"}
@@ -1082,6 +1104,8 @@ function AccountGarden({ userId, day }: { userId: string; day: string }) {
           />
         )}
       </SceneBoundary>
+      {editorPlot && <GardenWorldEditor key={editorPlot} account={neighborhood} frameRef={editorRef} initialPlot={editorPlot} zh={language.startsWith("zh")} onClose={()=>{editorRef.current=null;setEditorPlot(null);resume();}}/>}
+      {neighborhoodOpen && <GardenNeighborhoodPanel onArrange={unavailable?undefined:(id)=>{setNeighborhoodOpen(false);setEditorPlot(id);}} userId={userId} zh={language.startsWith("zh")} account={neighborhood} onLifeStep={LIVING_POND_ENABLED ? () => { setNeighborhoodOpen(false); resume(); openPond(); } : undefined} onClose={() => { setNeighborhoodOpen(false); resume(); }} onWalk={(p) => { setNeighborhoodOpen(false); resume(); navigateAdventure(stateRef.current, p); }} />}
       {LIVING_POND_ENABLED && entered && <PondPanel userId={userId} open={pondOpen && playing} frameRef={pondRef} onClose={() => { pondRef.current.open = false; setPondOpen(false); panel.current?.focus({ preventScroll: true }); }} sound={sound} zh={language.startsWith("zh")} fallback={unavailable} reduced={reduced} buddyName={buddyEnabled ? buddy?.name ?? null : null} />}
       {!ready && (
         <div className={styles.loadingOverlay}>
@@ -1124,7 +1148,7 @@ function AccountGarden({ userId, day }: { userId: string; day: string }) {
           <small>{t("Walk · explore · grow", "漫步 · 探索 · 生長")}</small>
         </div>
       )}
-      {entered && (
+      {entered && !editorPlot && (
         <>
           {fullscreenFallback && playing && (
             <div className={styles.fullscreenNotice} role="status">
@@ -1142,6 +1166,9 @@ function AccountGarden({ userId, day }: { userId: string; day: string }) {
             </div>
           )}
           <div className={styles.viewToggle}>
+            {playing&&!editorPlot&&(nearbySeat||snapshot.rest)&&<button type="button" onClick={()=>{if(stateRef.current.rest)standFromIslandSeat(stateRef.current);else sitOnIslandSeat(stateRef.current);sync();}}>{snapshot.rest?t("Stand up","起身"):t("Sit here","坐低休息")}</button>}
+            {!cleanView && !editorPlot && !unavailable && GARDEN_NEIGHBORHOOD_ENABLED && <button type="button" onClick={()=>{pause();const closest=gardenPlots.filter(p=>neighborhood.data?.estate.plots.includes(p.id)).sort((a,b)=>Math.hypot(a.x-stateRef.current.player.x,a.z-stateRef.current.player.z)-Math.hypot(b.x-stateRef.current.player.x,b.z-stateRef.current.player.z))[0];setEditorPlot(closest?.id??"terrace");}}>{t("Arrange island","佈置島嶼")}</button>}
+            {!cleanView && !editorPlot && GARDEN_NEIGHBORHOOD_ENABLED && <button type="button" aria-label={t("Neighbourhood & store", "鄰里與商店")} onClick={() => { pause(); setNeighborhoodOpen(true); }}><Home size={18} /></button>}
             <button
               type="button"
               aria-label={
@@ -1476,7 +1503,7 @@ function AccountGarden({ userId, day }: { userId: string; day: string }) {
               aria-label={t("Zoom in", "拉近")}
               onClick={() => {
                 cameraRef.current.distance = Math.max(
-                  7,
+                  GARDEN_CAMERA_RANGE.min,
                   cameraRef.current.distance - 2,
                 );
               }}
@@ -1488,7 +1515,7 @@ function AccountGarden({ userId, day }: { userId: string; day: string }) {
               aria-label={t("Zoom out", "拉遠")}
               onClick={() => {
                 cameraRef.current.distance = Math.min(
-                  18,
+                  GARDEN_CAMERA_RANGE.max,
                   cameraRef.current.distance + 2,
                 );
               }}
@@ -1517,7 +1544,7 @@ function AccountGarden({ userId, day }: { userId: string; day: string }) {
               )}
             </button>
           </div>
-          {(!playing || menu) && (
+          {(!playing || menu) && !editorPlot && (
             <div className={styles.scrim}>
               <div
                 className={styles.menu}

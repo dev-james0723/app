@@ -1,0 +1,3912 @@
+{
+  "schema_version": 1,
+  "status": "first_batch_generated_cliff_integrated_tree_rejected",
+  "purpose": "Generated-asset pipeline and catalog plan. Only the first two provider jobs have run; the cliff is locally integrated, while the first Sakura model failed review.",
+  "provider": "Tripo 3D",
+  "provider_connection_status": "Verified tripo-cli doctor and balance. Two completed tasks consumed 80 credits; balance 520, frozen 0. No paid reroll submitted.",
+  "reference_image": "artifacts/garden-visual-v5/target-reference.png",
+  "input_sources": [
+    {
+      "path": "app/src/lib/garden/neighborhood-catalog.json",
+      "sha256": "b44c1bf45089115e67e0d254a06c1c99058022b060cff22cda4e0056e834dabe"
+    },
+    {
+      "path": "app/src/lib/garden/island-props.json",
+      "sha256": "4f53e32eac5ea31982eafede7176a5a042d16ab5a0dfa282644ffad41a1c3c3c"
+    },
+    {
+      "path": "app/src/lib/garden/neighborhood-plots.json",
+      "sha256": "b89a92824f487d7a9823533089d5569bc85cb947016a0ced6f8cbfa4bce19c24"
+    },
+    {
+      "path": "app/src/lib/garden/island-themes.json",
+      "sha256": "a5bfea46a052c207361880465a965027f52af29a27ec48dc10c83be8b950065d"
+    },
+    {
+      "path": "app/src/lib/garden/preset-pets.ts",
+      "sha256": "836c92b2f81f0218d76b359575533c2e65d143591255cc00f2c4b816a6cd9b67"
+    },
+    {
+      "path": "app/src/components/garden/adventure-world.ts",
+      "sha256": "c21b85fc60969401b5d3796616be818aafcb856d1e480a5ffa7282843518cbcb"
+    },
+    {
+      "path": "app/src/components/garden/gardener-motion.ts",
+      "sha256": "02ded9bc2f48f0d612721b25c2851335af0943727eaf0725140460dc0a25f76f"
+    },
+    {
+      "path": "app/src/components/garden/personal-pet-model.ts",
+      "sha256": "5f9fa7a40e35a5b3f449cf32db0e4381ddb926712bcccbb1a258825766f25722"
+    },
+    {
+      "path": "app/src/components/garden/pet-motion.ts",
+      "sha256": "d6f28ffc8b08605c0557885e9cc8e00f29e50d9bef067173aae826dd1a4e3b06"
+    },
+    {
+      "path": "app/src/lib/garden/pets.ts",
+      "sha256": "9deafab12f53623dd0112601d01d0e661b3f6fcbe93d69e3be90f39e76e96af0"
+    }
+  ],
+  "shared_art_direction": {
+    "prompt_prefix": "Create an original cohesive stylized-realistic 3D asset for a serene floating-island garden, matching the attached reference. Sculpted rounded but intentional forms, tactile wood/bark/stone/cloth, believable thickness and construction, gentle natural asymmetry, delicate vegetation and restrained warm earthy colors. Rich silhouettes and fine material detail that still read at a medium-distance game camera. Deliver a complete three-dimensional object from every side, isolated from the reference environment.",
+    "lighting_in_reference": "Warm low sun from upper left, cool soft sky fill, grounded contact shadows, luminous pink petals, atmospheric blue distance. Reproduce the material response in-game; do not bake this sun, shadows, clouds, bloom or sky into the base-color texture.",
+    "negative_prompt": "No flat illustration, billboard-only object, solid blob canopy, plastic toy gloss, detached floating limbs, fused background, ground pedestal, text, logo, baked cast shadow, camera projection texture or single-view facade.",
+    "style_cohesion_rule": "Use the approved Sakura tree and mossy cliff rock as the shared material and detail standard before the wider batch. Keep consistent texel density and wear scale.",
+    "prompt_composition": "shared_art_direction.prompt_prefix + asset_group.input_art_prompt + gameplay_mapping.variant_brief when requesting a specific variant. The full scene reference guides style; isolate one target asset or one explicit modular kit in each generation request.",
+    "exact_match_limit": "The reference is an image, so unseen sides and depth require reconstruction and review. Acceptance is an actual gameplay view and turntable, not a provider thumbnail or concept image."
+  },
+  "authoring_contract": {
+    "format": "Self-contained GLB 2.0 with embedded geometry and textures.",
+    "units": "1 Three.js world unit = 1 meter.",
+    "coordinates": {
+      "up": "+Y",
+      "front": "+Z",
+      "ground_y": 0,
+      "rotation": "Existing itemWorldPose angle is applied around +Y; never bake a quarter turn into the mesh to compensate for a wrong asset front."
+    },
+    "grid_cell_size_m": 1.7,
+    "gameplay_invariants": [
+      "Every existing item ID, variant, price, category, color and width/depth metadata below is copied from current source files.",
+      "No generated mesh changes island ownership, theme pricing, stored placement, bridge bounds, obstacle code or interaction rules.",
+      "The existing slot anchor is top-left in grid data, but the visual mesh pivot is the center of its physical support footprint. The runtime computes the center; do not add another half-cell offset.",
+      "Tree crowns and roofs may visually overhang their supports, but accessible floor, physical supports, seating and interaction contacts must remain compatible.",
+      "Keep imported prototype materials/textures shared across repeated instances and dispose them only when no placed instances reference them."
+    ],
+    "material_profiles": {
+      "wood": {
+        "surfaces": [
+          "weathered wood"
+        ],
+        "slots_max": 1,
+        "maps_required": [
+          "baseColor_sRGB",
+          "normal_linear",
+          "roughness_linear",
+          "ambientOcclusion_linear"
+        ],
+        "metallic": "0 except exposed brass or metal; use a metallic map only for mixed metal surfaces.",
+        "texture_target_px": {
+          "desktop": 2048,
+          "mobile": 1024
+        },
+        "no_baked_directional_light": true,
+        "delivery": "Embedded PNG or JPEG in a self-contained GLB 2.0; no required compression extensions in the first compatible deliverable."
+      },
+      "wood_foliage": {
+        "surfaces": [
+          "weathered wood",
+          "leaves and flowers"
+        ],
+        "slots_max": 2,
+        "alpha": "Masked cutouts only where fine botanical silhouettes require them; opaque geometry preferred for major forms.",
+        "maps_required": [
+          "baseColor_sRGB",
+          "normal_linear",
+          "roughness_linear",
+          "ambientOcclusion_linear"
+        ],
+        "metallic": "0 except exposed brass or metal; use a metallic map only for mixed metal surfaces.",
+        "texture_target_px": {
+          "desktop": 2048,
+          "mobile": 1024
+        },
+        "no_baked_directional_light": true,
+        "delivery": "Embedded PNG or JPEG in a self-contained GLB 2.0; no required compression extensions in the first compatible deliverable."
+      },
+      "bark_foliage": {
+        "surfaces": [
+          "sculpted bark",
+          "leaves or blossoms"
+        ],
+        "slots_max": 2,
+        "alpha": "Alpha-masked foliage atlas with padded UV islands and two-sided leaf material; no large transparent crown shells.",
+        "maps_required": [
+          "baseColor_sRGB",
+          "normal_linear",
+          "roughness_linear",
+          "ambientOcclusion_linear"
+        ],
+        "metallic": "0 except exposed brass or metal; use a metallic map only for mixed metal surfaces.",
+        "texture_target_px": {
+          "desktop": 2048,
+          "mobile": 1024
+        },
+        "no_baked_directional_light": true,
+        "delivery": "Embedded PNG or JPEG in a self-contained GLB 2.0; no required compression extensions in the first compatible deliverable."
+      },
+      "lit_wood": {
+        "surfaces": [
+          "dark timber",
+          "paper or glass light insert"
+        ],
+        "slots_max": 2,
+        "emissive_mask": true,
+        "maps_required": [
+          "baseColor_sRGB",
+          "normal_linear",
+          "roughness_linear",
+          "ambientOcclusion_linear"
+        ],
+        "metallic": "0 except exposed brass or metal; use a metallic map only for mixed metal surfaces.",
+        "texture_target_px": {
+          "desktop": 2048,
+          "mobile": 1024
+        },
+        "no_baked_directional_light": true,
+        "delivery": "Embedded PNG or JPEG in a self-contained GLB 2.0; no required compression extensions in the first compatible deliverable."
+      },
+      "stone_water": {
+        "surfaces": [
+          "weathered stone",
+          "organic inserts"
+        ],
+        "slots_max": 2,
+        "separate_runtime_water_mesh": true,
+        "maps_required": [
+          "baseColor_sRGB",
+          "normal_linear",
+          "roughness_linear",
+          "ambientOcclusion_linear"
+        ],
+        "metallic": "0 except exposed brass or metal; use a metallic map only for mixed metal surfaces.",
+        "texture_target_px": {
+          "desktop": 2048,
+          "mobile": 1024
+        },
+        "no_baked_directional_light": true,
+        "delivery": "Embedded PNG or JPEG in a self-contained GLB 2.0; no required compression extensions in the first compatible deliverable."
+      },
+      "wood_cloth": {
+        "surfaces": [
+          "wood or wicker",
+          "cloth"
+        ],
+        "slots_max": 2,
+        "maps_required": [
+          "baseColor_sRGB",
+          "normal_linear",
+          "roughness_linear",
+          "ambientOcclusion_linear"
+        ],
+        "metallic": "0 except exposed brass or metal; use a metallic map only for mixed metal surfaces.",
+        "texture_target_px": {
+          "desktop": 2048,
+          "mobile": 1024
+        },
+        "no_baked_directional_light": true,
+        "delivery": "Embedded PNG or JPEG in a self-contained GLB 2.0; no required compression extensions in the first compatible deliverable."
+      },
+      "wood_ceramic": {
+        "surfaces": [
+          "wood",
+          "ceramic and contents"
+        ],
+        "slots_max": 2,
+        "maps_required": [
+          "baseColor_sRGB",
+          "normal_linear",
+          "roughness_linear",
+          "ambientOcclusion_linear"
+        ],
+        "metallic": "0 except exposed brass or metal; use a metallic map only for mixed metal surfaces.",
+        "texture_target_px": {
+          "desktop": 2048,
+          "mobile": 1024
+        },
+        "no_baked_directional_light": true,
+        "delivery": "Embedded PNG or JPEG in a self-contained GLB 2.0; no required compression extensions in the first compatible deliverable."
+      },
+      "stone": {
+        "surfaces": [
+          "weathered stone"
+        ],
+        "slots_max": 1,
+        "maps_required": [
+          "baseColor_sRGB",
+          "normal_linear",
+          "roughness_linear",
+          "ambientOcclusion_linear"
+        ],
+        "metallic": "0 except exposed brass or metal; use a metallic map only for mixed metal surfaces.",
+        "texture_target_px": {
+          "desktop": 2048,
+          "mobile": 1024
+        },
+        "no_baked_directional_light": true,
+        "delivery": "Embedded PNG or JPEG in a self-contained GLB 2.0; no required compression extensions in the first compatible deliverable."
+      },
+      "ceramic_foliage": {
+        "surfaces": [
+          "ceramic",
+          "soil and foliage"
+        ],
+        "slots_max": 2,
+        "maps_required": [
+          "baseColor_sRGB",
+          "normal_linear",
+          "roughness_linear",
+          "ambientOcclusion_linear"
+        ],
+        "metallic": "0 except exposed brass or metal; use a metallic map only for mixed metal surfaces.",
+        "texture_target_px": {
+          "desktop": 2048,
+          "mobile": 1024
+        },
+        "no_baked_directional_light": true,
+        "delivery": "Embedded PNG or JPEG in a self-contained GLB 2.0; no required compression extensions in the first compatible deliverable."
+      },
+      "organic": {
+        "surfaces": [
+          "plant or mushroom surface"
+        ],
+        "slots_max": 1,
+        "maps_required": [
+          "baseColor_sRGB",
+          "normal_linear",
+          "roughness_linear",
+          "ambientOcclusion_linear"
+        ],
+        "metallic": "0 except exposed brass or metal; use a metallic map only for mixed metal surfaces.",
+        "texture_target_px": {
+          "desktop": 2048,
+          "mobile": 1024
+        },
+        "no_baked_directional_light": true,
+        "delivery": "Embedded PNG or JPEG in a self-contained GLB 2.0; no required compression extensions in the first compatible deliverable."
+      },
+      "stone_moss": {
+        "surfaces": [
+          "weathered stone and moss"
+        ],
+        "slots_max": 1,
+        "maps_required": [
+          "baseColor_sRGB",
+          "normal_linear",
+          "roughness_linear",
+          "ambientOcclusion_linear"
+        ],
+        "metallic": "0 except exposed brass or metal; use a metallic map only for mixed metal surfaces.",
+        "texture_target_px": {
+          "desktop": 2048,
+          "mobile": 1024
+        },
+        "no_baked_directional_light": true,
+        "delivery": "Embedded PNG or JPEG in a self-contained GLB 2.0; no required compression extensions in the first compatible deliverable."
+      },
+      "cloth": {
+        "surfaces": [
+          "woven cloth"
+        ],
+        "slots_max": 1,
+        "maps_required": [
+          "baseColor_sRGB",
+          "normal_linear",
+          "roughness_linear",
+          "ambientOcclusion_linear"
+        ],
+        "metallic": "0 except exposed brass or metal; use a metallic map only for mixed metal surfaces.",
+        "texture_target_px": {
+          "desktop": 2048,
+          "mobile": 1024
+        },
+        "no_baked_directional_light": true,
+        "delivery": "Embedded PNG or JPEG in a self-contained GLB 2.0; no required compression extensions in the first compatible deliverable."
+      },
+      "metal_light": {
+        "surfaces": [
+          "brass or painted metal",
+          "optics or light insert"
+        ],
+        "slots_max": 2,
+        "emissive_mask": true,
+        "maps_required": [
+          "baseColor_sRGB",
+          "normal_linear",
+          "roughness_linear",
+          "ambientOcclusion_linear"
+        ],
+        "metallic": "0 except exposed brass or metal; use a metallic map only for mixed metal surfaces.",
+        "texture_target_px": {
+          "desktop": 2048,
+          "mobile": 1024
+        },
+        "no_baked_directional_light": true,
+        "delivery": "Embedded PNG or JPEG in a self-contained GLB 2.0; no required compression extensions in the first compatible deliverable."
+      },
+      "painted_wood": {
+        "surfaces": [
+          "vermilion lacquered wood",
+          "dark cap beam"
+        ],
+        "slots_max": 2,
+        "maps_required": [
+          "baseColor_sRGB",
+          "normal_linear",
+          "roughness_linear",
+          "ambientOcclusion_linear"
+        ],
+        "metallic": "0 except exposed brass or metal; use a metallic map only for mixed metal surfaces.",
+        "texture_target_px": {
+          "desktop": 2048,
+          "mobile": 1024
+        },
+        "no_baked_directional_light": true,
+        "delivery": "Embedded PNG or JPEG in a self-contained GLB 2.0; no required compression extensions in the first compatible deliverable."
+      },
+      "stone_light": {
+        "surfaces": [
+          "weathered stone",
+          "warm light insert"
+        ],
+        "slots_max": 2,
+        "emissive_mask": true,
+        "maps_required": [
+          "baseColor_sRGB",
+          "normal_linear",
+          "roughness_linear",
+          "ambientOcclusion_linear"
+        ],
+        "metallic": "0 except exposed brass or metal; use a metallic map only for mixed metal surfaces.",
+        "texture_target_px": {
+          "desktop": 2048,
+          "mobile": 1024
+        },
+        "no_baked_directional_light": true,
+        "delivery": "Embedded PNG or JPEG in a self-contained GLB 2.0; no required compression extensions in the first compatible deliverable."
+      },
+      "character": {
+        "surfaces": [
+          "skin and hair",
+          "recolorable cloth",
+          "hat leather and metal trim"
+        ],
+        "slots_max": 3,
+        "maps_required": [
+          "baseColor_sRGB",
+          "normal_linear",
+          "roughness_linear",
+          "ambientOcclusion_linear"
+        ],
+        "metallic": "0 except exposed brass or metal; use a metallic map only for mixed metal surfaces.",
+        "texture_target_px": {
+          "desktop": 2048,
+          "mobile": 1024
+        },
+        "no_baked_directional_light": true,
+        "delivery": "Embedded PNG or JPEG in a self-contained GLB 2.0; no required compression extensions in the first compatible deliverable."
+      },
+      "fur": {
+        "surfaces": [
+          "stylized fur and facial features"
+        ],
+        "slots_max": 1,
+        "alpha": "Opaque sculpted silhouette; avoid strand hair or transparent fur shells.",
+        "maps_required": [
+          "baseColor_sRGB",
+          "normal_linear",
+          "roughness_linear",
+          "ambientOcclusion_linear"
+        ],
+        "metallic": "0 except exposed brass or metal; use a metallic map only for mixed metal surfaces.",
+        "texture_target_px": {
+          "desktop": 2048,
+          "mobile": 1024
+        },
+        "no_baked_directional_light": true,
+        "delivery": "Embedded PNG or JPEG in a self-contained GLB 2.0; no required compression extensions in the first compatible deliverable."
+      }
+    },
+    "budgets_are": "Candidate post-optimization game budgets, not a claim about Tripo output. Inspect and decimate or author LODs before integration if the provider exceeds them.",
+    "pet_validator_constraints": {
+      "max_glb_bytes": 20971520,
+      "external_buffers_or_images": false,
+      "required_extensions": [],
+      "materials_max": 24,
+      "images_max": 12,
+      "animations_max": 16
+    },
+    "delivery_validation": [
+      "Parse GLB and inspect every primitive for finite positions, normals and valid indices.",
+      "Verify all referenced resources are embedded; reject unexpected network resources.",
+      "Check real triangle count, material slots, texture dimensions, file size and generated normals.",
+      "Measure world bounds, pivot and front orientation, including reversed/rotated placements.",
+      "Render a turntable under neutral light and the live golden-hour game light; inspect silhouette and material response.",
+      "Verify old saved arrangements, collision, item dragging, seating and bridge crossing still work.",
+      "Verify character/pet animation clips and foot/hand contact before labeling them animated.",
+      "Profile representative desktop and touch layouts with repeated instances; choose LOD from measured cost."
+    ]
+  },
+  "staged_generation": [
+    {
+      "stage": 0,
+      "name": "Two-asset fidelity proof",
+      "status": "cliff_accepted_tree_retry_requires_approval",
+      "asset_group_ids": [
+        "sakura-tree",
+        "mossy-cliff-rock"
+      ],
+      "requested_variants": [
+        "sakura-tree"
+      ],
+      "candidate_generation_requests": 2,
+      "gate": "After provider connection is verified, generate one Sakura hero tree and one mossy cliff-rock module, inspect GLBs and render them inside the real game next to the player. No automatic full-catalog batch follows a thumbnail alone."
+    },
+    {
+      "stage": 1,
+      "name": "Sakura playable scene kit",
+      "status": "planned_not_generated",
+      "asset_group_ids": [
+        "torii",
+        "bench",
+        "timber-rope-bridge"
+      ],
+      "requested_variants": [
+        "torii",
+        "tea-bench",
+        "bench"
+      ],
+      "gate": "Use the accepted first-batch style and verify gate footprint, seating and bridge transitions in the game."
+    },
+    {
+      "stage": 2,
+      "name": "Gardener and five companions",
+      "status": "planned_not_generated",
+      "asset_group_ids": [
+        "gardener",
+        "mint-bunny",
+        "cream-cat",
+        "honey-shiba",
+        "pond-capybara",
+        "cloud-fox"
+      ],
+      "gate": "Verify actual rigging and animation capability; generate and validate character/pet skeletons and clips, then adapt existing motion behavior. Preserve all five settings choices."
+    },
+    {
+      "stage": 3,
+      "name": "Remaining catalog, theme and scenery families",
+      "status": "planned_not_generated",
+      "asset_group_ids": [
+        "flowerbed",
+        "lantern",
+        "birdbath",
+        "pergola",
+        "chair",
+        "table",
+        "stool",
+        "sofa",
+        "shelf",
+        "fountain",
+        "statue",
+        "pot",
+        "pine",
+        "mushroom",
+        "rock",
+        "rug",
+        "fence",
+        "sign",
+        "feeder",
+        "basket",
+        "gazebo",
+        "telescope",
+        "broadleaf-tree",
+        "stone-lantern",
+        "bamboo",
+        "bamboo-water",
+        "water-lily",
+        "groundcover-kit",
+        "distant-ruins-kit"
+      ],
+      "gate": "Generate reusable bases and explicit silhouette variants only as needed after earlier scenes pass visual and performance review. Group count is not an immediate generation count."
+    }
+  ],
+  "asset_groups": [
+    {
+      "asset_group_id": "flowerbed",
+      "status": "planned_not_generated",
+      "kind": "placeable_item_family",
+      "input_art_prompt": "A shallow weathered oak planter with loose soil, distinct delicate wildflowers, leaves and visible stems. Avoid a solid flower blob.",
+      "reuse_strategy": "Reuse planter body and flower clusters; change flower species through separate botanical meshes.",
+      "gameplay_mappings": [
+        {
+          "source": "neighborhood-catalog.json",
+          "gameplay_id": "flowerbed",
+          "source_model": "flowerbed",
+          "name": "Wildflower planter",
+          "name_zh": "野花花圃",
+          "variant": 0,
+          "category": "plants",
+          "price": 20,
+          "color": "#d8a5ae",
+          "width": 1,
+          "depth": 1,
+          "grid_footprint_m": {
+            "width": 1.7,
+            "depth": 1.7
+          },
+          "candidate_visual_bounds_m": {
+            "x": 1,
+            "y": 0.8,
+            "z": 0.75
+          },
+          "variant_brief": "Render the distinct wildflower planter silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        }
+      ],
+      "authoring": {
+        "units": "meters",
+        "up_axis": "+Y",
+        "front_axis": "+Z",
+        "pivot": "Bottom center of the physical support footprint, at y=0.",
+        "nominal_base_size_m": {
+          "x": 1,
+          "y": 0.8,
+          "z": 0.75
+        },
+        "scale_policy": "Use per-ID visual bounds without changing stored grid cells. Keep physical supports within their mapped footprint; any safe decorative overhang must pass existing collision and rotation checks."
+      },
+      "triangle_budget_candidate": {
+        "desktop_lod0": 4000,
+        "mobile_lod1": 1600,
+        "distant_lod2": 533,
+        "scope": "Per placed complete variant; textures and materials are shared between instances."
+      },
+      "material_texture_profile": "wood_foliage",
+      "animation_rigging": {
+        "required": false,
+        "note": "Separate woody structure from foliage. Optional vertex wind mask (root=0, foliage tip=1) may be authored in the game asset pipeline after generation; do not require a skeletal rig for every leaf."
+      },
+      "stage": 3
+    },
+    {
+      "asset_group_id": "lantern",
+      "status": "planned_not_generated",
+      "kind": "placeable_item_family",
+      "input_art_prompt": "A slim dark timber garden post supporting a warm paper-and-glass lantern, fine frame, small weathered roof and separate light insert.",
+      "reuse_strategy": "Reuse roof, post and light insert; actual glow is controlled by the game.",
+      "gameplay_mappings": [
+        {
+          "source": "neighborhood-catalog.json",
+          "gameplay_id": "lantern",
+          "source_model": "lantern",
+          "name": "Evening lantern",
+          "name_zh": "黃昏暖燈",
+          "variant": 0,
+          "category": "lights",
+          "price": 25,
+          "color": "#e8c27c",
+          "width": 1,
+          "depth": 1,
+          "grid_footprint_m": {
+            "width": 1.7,
+            "depth": 1.7
+          },
+          "candidate_visual_bounds_m": {
+            "x": 0.55,
+            "y": 1.9,
+            "z": 0.55
+          },
+          "variant_brief": "Render the distinct evening lantern silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        }
+      ],
+      "authoring": {
+        "units": "meters",
+        "up_axis": "+Y",
+        "front_axis": "+Z",
+        "pivot": "Bottom center of the physical support footprint, at y=0.",
+        "nominal_base_size_m": {
+          "x": 0.55,
+          "y": 1.9,
+          "z": 0.55
+        },
+        "scale_policy": "Use per-ID visual bounds without changing stored grid cells. Keep physical supports within their mapped footprint; any safe decorative overhang must pass existing collision and rotation checks."
+      },
+      "triangle_budget_candidate": {
+        "desktop_lod0": 3000,
+        "mobile_lod1": 1200,
+        "distant_lod2": 400,
+        "scope": "Per placed complete variant; textures and materials are shared between instances."
+      },
+      "material_texture_profile": "lit_wood",
+      "animation_rigging": {
+        "required": false,
+        "note": "Static meshes; no baked animation. Keep sensible submesh names for future interaction."
+      },
+      "stage": 3
+    },
+    {
+      "asset_group_id": "bench",
+      "status": "planned_not_generated",
+      "kind": "placeable_item_family",
+      "input_art_prompt": "A modest handmade timber bench with softened worn plank edges, exposed grain, pegged joints and real gaps between slats. Build a detachable backrest.",
+      "reuse_strategy": "Reuse legs and slatted seat; bench keeps the backrest and tea-bench uses the backless configuration.",
+      "gameplay_mappings": [
+        {
+          "source": "neighborhood-catalog.json",
+          "gameplay_id": "bench",
+          "source_model": "bench",
+          "name": "Oak reading bench",
+          "name_zh": "橡木閱讀椅",
+          "variant": 0,
+          "category": "furniture",
+          "price": 30,
+          "color": "#b98963",
+          "width": 1,
+          "depth": 1,
+          "grid_footprint_m": {
+            "width": 1.7,
+            "depth": 1.7
+          },
+          "candidate_visual_bounds_m": {
+            "x": 1.3,
+            "y": 1.05,
+            "z": 0.65
+          },
+          "variant_brief": "Render the distinct oak reading bench silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        },
+        {
+          "source": "island-props.json",
+          "gameplay_id": "tea-bench",
+          "source_model": "tea-bench",
+          "name": "Tea bench",
+          "name_zh": "茶凳",
+          "variant": 0,
+          "category": "decor",
+          "price": 0,
+          "color": "#a77858",
+          "width": 1,
+          "depth": 1,
+          "grid_footprint_m": {
+            "width": 1.7,
+            "depth": 1.7
+          },
+          "candidate_visual_bounds_m": {
+            "x": 1.25,
+            "y": 0.55,
+            "z": 0.65
+          },
+          "variant_brief": "Render the distinct tea bench silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        }
+      ],
+      "authoring": {
+        "units": "meters",
+        "up_axis": "+Y",
+        "front_axis": "+Z",
+        "pivot": "Bottom center of the physical support footprint, at y=0.",
+        "nominal_base_size_m": {
+          "x": 1.3,
+          "y": 1.05,
+          "z": 0.65
+        },
+        "scale_policy": "Use per-ID visual bounds without changing stored grid cells. Keep physical supports within their mapped footprint; any safe decorative overhang must pass existing collision and rotation checks."
+      },
+      "triangle_budget_candidate": {
+        "desktop_lod0": 4500,
+        "mobile_lod1": 1800,
+        "distant_lod2": 600,
+        "scope": "Per placed complete variant; textures and materials are shared between instances."
+      },
+      "material_texture_profile": "wood",
+      "animation_rigging": {
+        "required": false,
+        "note": "Static meshes; no baked animation. Keep sensible submesh names for future interaction.",
+        "attachment_requirement": "Seat locators must preserve the current per-ID seating height and facing. Validate against existing seating code; do not infer a new seat height solely from the generated mesh."
+      },
+      "stage": 1
+    },
+    {
+      "asset_group_id": "birdbath",
+      "status": "planned_not_generated",
+      "kind": "placeable_item_family",
+      "input_art_prompt": "A shallow weathered limestone birdbath on a slender pedestal, irregular worn lip, subtle moss in crevices and an independent water insert.",
+      "reuse_strategy": "Reuse basin and pedestal separately; never bake opaque blue water into the stone.",
+      "gameplay_mappings": [
+        {
+          "source": "neighborhood-catalog.json",
+          "gameplay_id": "birdbath",
+          "source_model": "birdbath",
+          "name": "Bird water bowl",
+          "name_zh": "小鳥飲水台",
+          "variant": 0,
+          "category": "water",
+          "price": 40,
+          "color": "#a7bec1",
+          "width": 1,
+          "depth": 1,
+          "grid_footprint_m": {
+            "width": 1.7,
+            "depth": 1.7
+          },
+          "candidate_visual_bounds_m": {
+            "x": 1,
+            "y": 0.8,
+            "z": 1
+          },
+          "variant_brief": "Render the distinct bird water bowl silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        }
+      ],
+      "authoring": {
+        "units": "meters",
+        "up_axis": "+Y",
+        "front_axis": "+Z",
+        "pivot": "Bottom center of the physical support footprint, at y=0.",
+        "nominal_base_size_m": {
+          "x": 1,
+          "y": 0.8,
+          "z": 1
+        },
+        "scale_policy": "Use per-ID visual bounds without changing stored grid cells. Keep physical supports within their mapped footprint; any safe decorative overhang must pass existing collision and rotation checks."
+      },
+      "triangle_budget_candidate": {
+        "desktop_lod0": 3500,
+        "mobile_lod1": 1400,
+        "distant_lod2": 466,
+        "scope": "Per placed complete variant; textures and materials are shared between instances."
+      },
+      "material_texture_profile": "stone_water",
+      "animation_rigging": {
+        "required": false,
+        "note": "Separate basin, water insert and outlet locator. Water ripples and flowing stream remain runtime effects; bamboo-water additionally needs a named tilt_spout mesh with a local pivot."
+      },
+      "stage": 3
+    },
+    {
+      "asset_group_id": "sakura-tree",
+      "status": "generated_candidate_failed_art_review",
+      "kind": "placeable_item_family",
+      "input_art_prompt": "A hero Japanese cherry blossom tree: sinuous thick warm-brown trunk with fused flared roots, tapering branches visible through dense airy pink blossom sprays. Broad asymmetrical domed crown, delicate five-petal flowers, pale lit tips and dusty rose inner flowers. A complete freestanding tree with no island, people, ground disk or sky.",
+      "reuse_strategy": "Generate one hero tree first. Reuse its bark and blossom atlas for the small shop tree, with a pruned smaller crown and normalized trunk footprint; do not simply shrink every element if petals become unreadable.",
+      "gameplay_mappings": [
+        {
+          "source": "neighborhood-catalog.json",
+          "gameplay_id": "tree",
+          "source_model": "tree",
+          "name": "Blossom tree",
+          "name_zh": "花開小樹",
+          "variant": 0,
+          "category": "plants",
+          "price": 45,
+          "color": "#e5b5b9",
+          "width": 1,
+          "depth": 1,
+          "grid_footprint_m": {
+            "width": 1.7,
+            "depth": 1.7
+          },
+          "candidate_visual_bounds_m": {
+            "x": 1.8,
+            "y": 2.5,
+            "z": 1.5
+          },
+          "variant_brief": "Render the distinct blossom tree silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        },
+        {
+          "source": "island-props.json",
+          "gameplay_id": "sakura-tree",
+          "source_model": "sakura-tree",
+          "name": "Cherry tree",
+          "name_zh": "櫻花樹",
+          "variant": 0,
+          "category": "decor",
+          "price": 0,
+          "color": "#e7a5bd",
+          "width": 1,
+          "depth": 1,
+          "grid_footprint_m": {
+            "width": 1.7,
+            "depth": 1.7
+          },
+          "candidate_visual_bounds_m": {
+            "x": 4.4,
+            "y": 3.8,
+            "z": 4.1
+          },
+          "variant_brief": "Render the distinct cherry tree silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        }
+      ],
+      "authoring": {
+        "units": "meters",
+        "up_axis": "+Y",
+        "front_axis": "+Z",
+        "pivot": "Bottom center of the physical support footprint, at y=0.",
+        "nominal_base_size_m": {
+          "x": 4.4,
+          "y": 3.8,
+          "z": 4.1
+        },
+        "scale_policy": "Use the per-ID candidate visual bounds, preserve exact width/depth cells, and retain the existing world-pose anchor and rotation. Elevated tree crowns may overhang; root contact radius must remain <=0.65m."
+      },
+      "triangle_budget_candidate": {
+        "desktop_lod0": 20000,
+        "mobile_lod1": 8000,
+        "distant_lod2": 2666,
+        "scope": "Per placed complete variant; textures and materials are shared between instances."
+      },
+      "material_texture_profile": "bark_foliage",
+      "animation_rigging": {
+        "required": false,
+        "note": "Separate woody structure from foliage. Optional vertex wind mask (root=0, foliage tip=1) may be authored in the game asset pipeline after generation; do not require a skeletal rig for every leaf."
+      },
+      "stage": 0,
+      "generation": {
+        "task_id": "033ae2ec-9551-401a-a073-8a6486c9da9f",
+        "credits_consumed": 40,
+        "measured_triangles": 29993,
+        "requested_face_limit": 20000,
+        "result": "artifacts/garden-tripo-v1/sakura-result.json",
+        "review": "Sparse near-white flowers; 29,993 triangles vs requested 20,000; roots 1.389m radius vs 0.65m support envelope. Review-only, disabled in normal gameplay.",
+        "next_reference": "artifacts/garden-tripo-v1/sakura-reference-v2.png",
+        "root_radius_at_3_8m_height": 1.3888114242895415
+      }
+    },
+    {
+      "asset_group_id": "pergola",
+      "status": "planned_not_generated",
+      "kind": "placeable_item_family",
+      "input_art_prompt": "A weathered timber garden arch with visible joinery, open walk-through space and separate climbing rose vines and leaves. Airy flowering canopy rather than solid pink lumps.",
+      "reuse_strategy": "Reuse post, crossbeam and vine modules. Separate 1-cell pergola and 2-cell rose-arch dimensions remain exact below.",
+      "gameplay_mappings": [
+        {
+          "source": "neighborhood-catalog.json",
+          "gameplay_id": "pergola",
+          "source_model": "pergola",
+          "name": "Climbing rose arch",
+          "name_zh": "攀藤玫瑰拱門",
+          "variant": 0,
+          "category": "structures",
+          "price": 60,
+          "color": "#9baf8b",
+          "width": 1,
+          "depth": 1,
+          "grid_footprint_m": {
+            "width": 1.7,
+            "depth": 1.7
+          },
+          "candidate_visual_bounds_m": {
+            "x": 1.55,
+            "y": 2.25,
+            "z": 0.65
+          },
+          "variant_brief": "Render the distinct climbing rose arch silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        },
+        {
+          "source": "island-props.json",
+          "gameplay_id": "rose-arch",
+          "source_model": "rose-arch",
+          "name": "Rose arch",
+          "name_zh": "玫瑰拱門",
+          "variant": 0,
+          "category": "decor",
+          "price": 0,
+          "color": "#c4829a",
+          "width": 2,
+          "depth": 1,
+          "grid_footprint_m": {
+            "width": 3.4,
+            "depth": 1.7
+          },
+          "candidate_visual_bounds_m": {
+            "x": 3.1,
+            "y": 2.95,
+            "z": 0.7
+          },
+          "variant_brief": "Render the distinct rose arch silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        }
+      ],
+      "authoring": {
+        "units": "meters",
+        "up_axis": "+Y",
+        "front_axis": "+Z",
+        "pivot": "Bottom center of the physical support footprint, at y=0.",
+        "nominal_base_size_m": {
+          "x": 3.1,
+          "y": 2.95,
+          "z": 0.7
+        },
+        "scale_policy": "Use per-ID visual bounds without changing stored grid cells. Keep physical supports within their mapped footprint; any safe decorative overhang must pass existing collision and rotation checks."
+      },
+      "triangle_budget_candidate": {
+        "desktop_lod0": 7000,
+        "mobile_lod1": 2800,
+        "distant_lod2": 933,
+        "scope": "Per placed complete variant; textures and materials are shared between instances."
+      },
+      "material_texture_profile": "wood_foliage",
+      "animation_rigging": {
+        "required": false,
+        "note": "Separate woody structure from foliage. Optional vertex wind mask (root=0, foliage tip=1) may be authored in the game asset pipeline after generation; do not require a skeletal rig for every leaf."
+      },
+      "stage": 3
+    },
+    {
+      "asset_group_id": "chair",
+      "status": "planned_not_generated",
+      "kind": "placeable_item_family",
+      "input_art_prompt": "A small comfortable outdoor chair built from real shaped wooden members with softened edges. Keep seat surface flat, leg contacts grounded, and optional cushion and curved back separate.",
+      "reuse_strategy": "Shared chair frame kit; author explicit dining, cushioned lounge and round-back variants, not three recolors.",
+      "gameplay_mappings": [
+        {
+          "source": "neighborhood-catalog.json",
+          "gameplay_id": "chair-1",
+          "source_model": "chair",
+          "name": "Oak dining chair",
+          "name_zh": "橡木餐椅",
+          "variant": 0,
+          "category": "furniture",
+          "price": 24,
+          "color": "#b88f6f",
+          "width": 1,
+          "depth": 1,
+          "grid_footprint_m": {
+            "width": 1.7,
+            "depth": 1.7
+          },
+          "candidate_visual_bounds_m": {
+            "x": 0.95,
+            "y": 1.25,
+            "z": 0.85
+          },
+          "variant_brief": "Render the distinct oak dining chair silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        },
+        {
+          "source": "neighborhood-catalog.json",
+          "gameplay_id": "chair-2",
+          "source_model": "chair",
+          "name": "Cushioned lounge chair",
+          "name_zh": "軟墊休閒椅",
+          "variant": 1,
+          "category": "furniture",
+          "price": 31,
+          "color": "#90aaa2",
+          "width": 1,
+          "depth": 1,
+          "grid_footprint_m": {
+            "width": 1.7,
+            "depth": 1.7
+          },
+          "candidate_visual_bounds_m": {
+            "x": 0.95,
+            "y": 1.25,
+            "z": 0.85
+          },
+          "variant_brief": "Render the distinct cushioned lounge chair silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        },
+        {
+          "source": "neighborhood-catalog.json",
+          "gameplay_id": "chair-3",
+          "source_model": "chair",
+          "name": "Round garden chair",
+          "name_zh": "圓背花園椅",
+          "variant": 2,
+          "category": "furniture",
+          "price": 38,
+          "color": "#d0a095",
+          "width": 1,
+          "depth": 1,
+          "grid_footprint_m": {
+            "width": 1.7,
+            "depth": 1.7
+          },
+          "candidate_visual_bounds_m": {
+            "x": 0.95,
+            "y": 1.25,
+            "z": 0.85
+          },
+          "variant_brief": "Render the distinct round garden chair silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        }
+      ],
+      "authoring": {
+        "units": "meters",
+        "up_axis": "+Y",
+        "front_axis": "+Z",
+        "pivot": "Bottom center of the physical support footprint, at y=0.",
+        "nominal_base_size_m": {
+          "x": 0.95,
+          "y": 1.25,
+          "z": 0.85
+        },
+        "scale_policy": "Use per-ID visual bounds without changing stored grid cells. Keep physical supports within their mapped footprint; any safe decorative overhang must pass existing collision and rotation checks."
+      },
+      "triangle_budget_candidate": {
+        "desktop_lod0": 5000,
+        "mobile_lod1": 2000,
+        "distant_lod2": 666,
+        "scope": "Per placed complete variant; textures and materials are shared between instances."
+      },
+      "material_texture_profile": "wood_cloth",
+      "animation_rigging": {
+        "required": false,
+        "note": "Static meshes; no baked animation. Keep sensible submesh names for future interaction.",
+        "attachment_requirement": "Seat locators must preserve the current per-ID seating height and facing. Validate against existing seating code; do not infer a new seat height solely from the generated mesh."
+      },
+      "stage": 3
+    },
+    {
+      "asset_group_id": "table",
+      "status": "planned_not_generated",
+      "kind": "placeable_item_family",
+      "input_art_prompt": "A handmade outdoor tea table with readable wood grain, rounded worn edge and plausible joinery. A vase is a separate removable accessory.",
+      "reuse_strategy": "Shared legs and tabletop material. Round, square and long dining tops are separate silhouette variants.",
+      "gameplay_mappings": [
+        {
+          "source": "neighborhood-catalog.json",
+          "gameplay_id": "table-1",
+          "source_model": "table",
+          "name": "Round tea table",
+          "name_zh": "圓形茶几",
+          "variant": 0,
+          "category": "furniture",
+          "price": 35,
+          "color": "#b88f6f",
+          "width": 1,
+          "depth": 1,
+          "grid_footprint_m": {
+            "width": 1.7,
+            "depth": 1.7
+          },
+          "candidate_visual_bounds_m": {
+            "x": 1.35,
+            "y": 0.95,
+            "z": 1.25
+          },
+          "variant_brief": "Render the distinct round tea table silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        },
+        {
+          "source": "neighborhood-catalog.json",
+          "gameplay_id": "table-2",
+          "source_model": "table",
+          "name": "Square cafe table",
+          "name_zh": "方形咖啡枱",
+          "variant": 1,
+          "category": "furniture",
+          "price": 42,
+          "color": "#90aaa2",
+          "width": 1,
+          "depth": 1,
+          "grid_footprint_m": {
+            "width": 1.7,
+            "depth": 1.7
+          },
+          "candidate_visual_bounds_m": {
+            "x": 1.35,
+            "y": 0.95,
+            "z": 1.25
+          },
+          "variant_brief": "Render the distinct square cafe table silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        },
+        {
+          "source": "neighborhood-catalog.json",
+          "gameplay_id": "table-3",
+          "source_model": "table",
+          "name": "Long dining table",
+          "name_zh": "長餐枱",
+          "variant": 2,
+          "category": "furniture",
+          "price": 49,
+          "color": "#d0a095",
+          "width": 2,
+          "depth": 1,
+          "grid_footprint_m": {
+            "width": 3.4,
+            "depth": 1.7
+          },
+          "candidate_visual_bounds_m": {
+            "x": 2.6,
+            "y": 0.95,
+            "z": 1.25
+          },
+          "variant_brief": "Render the distinct long dining table silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        }
+      ],
+      "authoring": {
+        "units": "meters",
+        "up_axis": "+Y",
+        "front_axis": "+Z",
+        "pivot": "Bottom center of the physical support footprint, at y=0.",
+        "nominal_base_size_m": {
+          "x": 1.35,
+          "y": 0.95,
+          "z": 1.25
+        },
+        "scale_policy": "Use per-ID visual bounds without changing stored grid cells. Keep physical supports within their mapped footprint; any safe decorative overhang must pass existing collision and rotation checks."
+      },
+      "triangle_budget_candidate": {
+        "desktop_lod0": 4500,
+        "mobile_lod1": 1800,
+        "distant_lod2": 600,
+        "scope": "Per placed complete variant; textures and materials are shared between instances."
+      },
+      "material_texture_profile": "wood",
+      "animation_rigging": {
+        "required": false,
+        "note": "Static meshes; no baked animation. Keep sensible submesh names for future interaction."
+      },
+      "stage": 3
+    },
+    {
+      "asset_group_id": "stool",
+      "status": "planned_not_generated",
+      "kind": "placeable_item_family",
+      "input_art_prompt": "A low crafted garden stool with warm wood, softened edges and visible joinery. Seats remain flat enough for sitting; optional cushion and woven top are separate parts.",
+      "reuse_strategy": "Shared legs and seat supports; three-leg, mushroom-shaped seat and woven footstool need distinct tops.",
+      "gameplay_mappings": [
+        {
+          "source": "neighborhood-catalog.json",
+          "gameplay_id": "stool-1",
+          "source_model": "stool",
+          "name": "Three leg stool",
+          "name_zh": "三腳木凳",
+          "variant": 0,
+          "category": "furniture",
+          "price": 15,
+          "color": "#b88f6f",
+          "width": 1,
+          "depth": 1,
+          "grid_footprint_m": {
+            "width": 1.7,
+            "depth": 1.7
+          },
+          "candidate_visual_bounds_m": {
+            "x": 1.1,
+            "y": 0.62,
+            "z": 1.1
+          },
+          "variant_brief": "Render the distinct three leg stool silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        },
+        {
+          "source": "neighborhood-catalog.json",
+          "gameplay_id": "stool-2",
+          "source_model": "stool",
+          "name": "Mushroom stool",
+          "name_zh": "蘑菇小凳",
+          "variant": 1,
+          "category": "furniture",
+          "price": 22,
+          "color": "#90aaa2",
+          "width": 1,
+          "depth": 1,
+          "grid_footprint_m": {
+            "width": 1.7,
+            "depth": 1.7
+          },
+          "candidate_visual_bounds_m": {
+            "x": 1.1,
+            "y": 0.62,
+            "z": 1.1
+          },
+          "variant_brief": "Render the distinct mushroom stool silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        },
+        {
+          "source": "neighborhood-catalog.json",
+          "gameplay_id": "stool-3",
+          "source_model": "stool",
+          "name": "Woven footstool",
+          "name_zh": "藤編腳凳",
+          "variant": 2,
+          "category": "furniture",
+          "price": 29,
+          "color": "#d0a095",
+          "width": 1,
+          "depth": 1,
+          "grid_footprint_m": {
+            "width": 1.7,
+            "depth": 1.7
+          },
+          "candidate_visual_bounds_m": {
+            "x": 1.1,
+            "y": 0.62,
+            "z": 1.1
+          },
+          "variant_brief": "Render the distinct woven footstool silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        }
+      ],
+      "authoring": {
+        "units": "meters",
+        "up_axis": "+Y",
+        "front_axis": "+Z",
+        "pivot": "Bottom center of the physical support footprint, at y=0.",
+        "nominal_base_size_m": {
+          "x": 1.1,
+          "y": 0.62,
+          "z": 1.1
+        },
+        "scale_policy": "Use per-ID visual bounds without changing stored grid cells. Keep physical supports within their mapped footprint; any safe decorative overhang must pass existing collision and rotation checks."
+      },
+      "triangle_budget_candidate": {
+        "desktop_lod0": 3500,
+        "mobile_lod1": 1400,
+        "distant_lod2": 466,
+        "scope": "Per placed complete variant; textures and materials are shared between instances."
+      },
+      "material_texture_profile": "wood_cloth",
+      "animation_rigging": {
+        "required": false,
+        "note": "Static meshes; no baked animation. Keep sensible submesh names for future interaction.",
+        "attachment_requirement": "Seat locators must preserve the current per-ID seating height and facing. Validate against existing seating code; do not infer a new seat height solely from the generated mesh."
+      },
+      "stage": 3
+    },
+    {
+      "asset_group_id": "sofa",
+      "status": "planned_not_generated",
+      "kind": "placeable_item_family",
+      "input_art_prompt": "A cozy outdoor timber sofa with thick cloth cushions, soft seams and subtle fabric weave, readable structural frame and grounded feet.",
+      "reuse_strategy": "Shared frame and cushions, with daybed, two-seat and one-arm reading chaise configurations.",
+      "gameplay_mappings": [
+        {
+          "source": "neighborhood-catalog.json",
+          "gameplay_id": "sofa-1",
+          "source_model": "sofa",
+          "name": "Garden daybed",
+          "name_zh": "花園躺椅",
+          "variant": 0,
+          "category": "furniture",
+          "price": 65,
+          "color": "#b88f6f",
+          "width": 2,
+          "depth": 1,
+          "grid_footprint_m": {
+            "width": 3.4,
+            "depth": 1.7
+          },
+          "candidate_visual_bounds_m": {
+            "x": 2.7,
+            "y": 1.1,
+            "z": 1.2
+          },
+          "variant_brief": "Render the distinct garden daybed silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        },
+        {
+          "source": "neighborhood-catalog.json",
+          "gameplay_id": "sofa-2",
+          "source_model": "sofa",
+          "name": "Two seat sofa",
+          "name_zh": "雙人梳化",
+          "variant": 1,
+          "category": "furniture",
+          "price": 72,
+          "color": "#90aaa2",
+          "width": 2,
+          "depth": 1,
+          "grid_footprint_m": {
+            "width": 3.4,
+            "depth": 1.7
+          },
+          "candidate_visual_bounds_m": {
+            "x": 2.7,
+            "y": 1.1,
+            "z": 1.2
+          },
+          "variant_brief": "Render the distinct two seat sofa silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        },
+        {
+          "source": "neighborhood-catalog.json",
+          "gameplay_id": "sofa-3",
+          "source_model": "sofa",
+          "name": "Reading chaise",
+          "name_zh": "閱讀貴妃椅",
+          "variant": 2,
+          "category": "furniture",
+          "price": 79,
+          "color": "#d0a095",
+          "width": 2,
+          "depth": 1,
+          "grid_footprint_m": {
+            "width": 3.4,
+            "depth": 1.7
+          },
+          "candidate_visual_bounds_m": {
+            "x": 2.7,
+            "y": 1.1,
+            "z": 1.2
+          },
+          "variant_brief": "Render the distinct reading chaise silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        }
+      ],
+      "authoring": {
+        "units": "meters",
+        "up_axis": "+Y",
+        "front_axis": "+Z",
+        "pivot": "Bottom center of the physical support footprint, at y=0.",
+        "nominal_base_size_m": {
+          "x": 2.7,
+          "y": 1.1,
+          "z": 1.2
+        },
+        "scale_policy": "Use per-ID visual bounds without changing stored grid cells. Keep physical supports within their mapped footprint; any safe decorative overhang must pass existing collision and rotation checks."
+      },
+      "triangle_budget_candidate": {
+        "desktop_lod0": 6500,
+        "mobile_lod1": 2600,
+        "distant_lod2": 866,
+        "scope": "Per placed complete variant; textures and materials are shared between instances."
+      },
+      "material_texture_profile": "wood_cloth",
+      "animation_rigging": {
+        "required": false,
+        "note": "Static meshes; no baked animation. Keep sensible submesh names for future interaction.",
+        "attachment_requirement": "Seat locators must preserve the current per-ID seating height and facing. Validate against existing seating code; do not infer a new seat height solely from the generated mesh."
+      },
+      "stage": 3
+    },
+    {
+      "asset_group_id": "shelf",
+      "status": "planned_not_generated",
+      "kind": "placeable_item_family",
+      "input_art_prompt": "A light outdoor wooden shelving unit with true shelf thickness, joinery and separate books, plant pots or display objects. Avoid dense undecipherable fused clutter.",
+      "reuse_strategy": "Shared shelf uprights and boards; bookcase, plant ladder and backed display cabinet require separate configuration meshes.",
+      "gameplay_mappings": [
+        {
+          "source": "neighborhood-catalog.json",
+          "gameplay_id": "shelf-1",
+          "source_model": "shelf",
+          "name": "Bookcase",
+          "name_zh": "戶外書架",
+          "variant": 0,
+          "category": "furniture",
+          "price": 40,
+          "color": "#b88f6f",
+          "width": 1,
+          "depth": 1,
+          "grid_footprint_m": {
+            "width": 1.7,
+            "depth": 1.7
+          },
+          "candidate_visual_bounds_m": {
+            "x": 1.2,
+            "y": 1.85,
+            "z": 0.65
+          },
+          "variant_brief": "Render the distinct bookcase silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        },
+        {
+          "source": "neighborhood-catalog.json",
+          "gameplay_id": "shelf-2",
+          "source_model": "shelf",
+          "name": "Plant ladder",
+          "name_zh": "盆栽梯架",
+          "variant": 1,
+          "category": "furniture",
+          "price": 47,
+          "color": "#90aaa2",
+          "width": 1,
+          "depth": 1,
+          "grid_footprint_m": {
+            "width": 1.7,
+            "depth": 1.7
+          },
+          "candidate_visual_bounds_m": {
+            "x": 1.2,
+            "y": 1.85,
+            "z": 0.65
+          },
+          "variant_brief": "Render the distinct plant ladder silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        },
+        {
+          "source": "neighborhood-catalog.json",
+          "gameplay_id": "shelf-3",
+          "source_model": "shelf",
+          "name": "Display cabinet",
+          "name_zh": "收藏展示櫃",
+          "variant": 2,
+          "category": "furniture",
+          "price": 54,
+          "color": "#d0a095",
+          "width": 1,
+          "depth": 1,
+          "grid_footprint_m": {
+            "width": 1.7,
+            "depth": 1.7
+          },
+          "candidate_visual_bounds_m": {
+            "x": 1.2,
+            "y": 1.85,
+            "z": 0.65
+          },
+          "variant_brief": "Render the distinct display cabinet silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        }
+      ],
+      "authoring": {
+        "units": "meters",
+        "up_axis": "+Y",
+        "front_axis": "+Z",
+        "pivot": "Bottom center of the physical support footprint, at y=0.",
+        "nominal_base_size_m": {
+          "x": 1.2,
+          "y": 1.85,
+          "z": 0.65
+        },
+        "scale_policy": "Use per-ID visual bounds without changing stored grid cells. Keep physical supports within their mapped footprint; any safe decorative overhang must pass existing collision and rotation checks."
+      },
+      "triangle_budget_candidate": {
+        "desktop_lod0": 6000,
+        "mobile_lod1": 2400,
+        "distant_lod2": 800,
+        "scope": "Per placed complete variant; textures and materials are shared between instances."
+      },
+      "material_texture_profile": "wood_ceramic",
+      "animation_rigging": {
+        "required": false,
+        "note": "Static meshes; no baked animation. Keep sensible submesh names for future interaction."
+      },
+      "stage": 3
+    },
+    {
+      "asset_group_id": "fountain",
+      "status": "planned_not_generated",
+      "kind": "placeable_item_family",
+      "input_art_prompt": "A small weathered stone garden water feature, rounded carved edges, believable bowl thickness, local mineral wear and a separate water surface or stream attachment.",
+      "reuse_strategy": "Reuse stone and water material library; tiered fountain, wall spout and lotus pool have distinct geometry, not just color variants.",
+      "gameplay_mappings": [
+        {
+          "source": "neighborhood-catalog.json",
+          "gameplay_id": "fountain-1",
+          "source_model": "fountain",
+          "name": "Tiered fountain",
+          "name_zh": "雙層噴泉",
+          "variant": 0,
+          "category": "water",
+          "price": 70,
+          "color": "#b88f6f",
+          "width": 1,
+          "depth": 1,
+          "grid_footprint_m": {
+            "width": 1.7,
+            "depth": 1.7
+          },
+          "candidate_visual_bounds_m": {
+            "x": 1.4,
+            "y": 1.4,
+            "z": 1.4
+          },
+          "variant_brief": "Render the distinct tiered fountain silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        },
+        {
+          "source": "neighborhood-catalog.json",
+          "gameplay_id": "fountain-2",
+          "source_model": "fountain",
+          "name": "Stone water spout",
+          "name_zh": "石壁出水口",
+          "variant": 1,
+          "category": "water",
+          "price": 77,
+          "color": "#90aaa2",
+          "width": 1,
+          "depth": 1,
+          "grid_footprint_m": {
+            "width": 1.7,
+            "depth": 1.7
+          },
+          "candidate_visual_bounds_m": {
+            "x": 1.4,
+            "y": 1.4,
+            "z": 1.4
+          },
+          "variant_brief": "Render the distinct stone water spout silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        },
+        {
+          "source": "neighborhood-catalog.json",
+          "gameplay_id": "fountain-3",
+          "source_model": "fountain",
+          "name": "Lotus pool",
+          "name_zh": "蓮花小池",
+          "variant": 2,
+          "category": "water",
+          "price": 84,
+          "color": "#d0a095",
+          "width": 1,
+          "depth": 1,
+          "grid_footprint_m": {
+            "width": 1.7,
+            "depth": 1.7
+          },
+          "candidate_visual_bounds_m": {
+            "x": 1.4,
+            "y": 1.4,
+            "z": 1.4
+          },
+          "variant_brief": "Render the distinct lotus pool silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        }
+      ],
+      "authoring": {
+        "units": "meters",
+        "up_axis": "+Y",
+        "front_axis": "+Z",
+        "pivot": "Bottom center of the physical support footprint, at y=0.",
+        "nominal_base_size_m": {
+          "x": 1.4,
+          "y": 1.4,
+          "z": 1.4
+        },
+        "scale_policy": "Use per-ID visual bounds without changing stored grid cells. Keep physical supports within their mapped footprint; any safe decorative overhang must pass existing collision and rotation checks."
+      },
+      "triangle_budget_candidate": {
+        "desktop_lod0": 6500,
+        "mobile_lod1": 2600,
+        "distant_lod2": 866,
+        "scope": "Per placed complete variant; textures and materials are shared between instances."
+      },
+      "material_texture_profile": "stone_water",
+      "animation_rigging": {
+        "required": false,
+        "note": "Separate basin, water insert and outlet locator. Water ripples and flowing stream remain runtime effects; bamboo-water additionally needs a named tilt_spout mesh with a local pivot."
+      },
+      "stage": 3
+    },
+    {
+      "asset_group_id": "statue",
+      "status": "planned_not_generated",
+      "kind": "placeable_item_family",
+      "input_art_prompt": "A modest hand-carved garden ornament with worn stone edges and fine surface pores. Preserve the clear recognizable silhouette of the requested variant.",
+      "reuse_strategy": "Separate stone bird, crescent moon and stacked zen stone geometry; share stone materials and stone subparts where appropriate.",
+      "gameplay_mappings": [
+        {
+          "source": "neighborhood-catalog.json",
+          "gameplay_id": "statue-1",
+          "source_model": "statue",
+          "name": "Little stone bird",
+          "name_zh": "小鳥石雕",
+          "variant": 0,
+          "category": "decor",
+          "price": 35,
+          "color": "#b88f6f",
+          "width": 1,
+          "depth": 1,
+          "grid_footprint_m": {
+            "width": 1.7,
+            "depth": 1.7
+          },
+          "candidate_visual_bounds_m": {
+            "x": 1.2,
+            "y": 1.25,
+            "z": 1.2
+          },
+          "variant_brief": "Render the distinct little stone bird silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        },
+        {
+          "source": "neighborhood-catalog.json",
+          "gameplay_id": "statue-2",
+          "source_model": "statue",
+          "name": "Moon sculpture",
+          "name_zh": "月亮雕塑",
+          "variant": 1,
+          "category": "decor",
+          "price": 42,
+          "color": "#90aaa2",
+          "width": 1,
+          "depth": 1,
+          "grid_footprint_m": {
+            "width": 1.7,
+            "depth": 1.7
+          },
+          "candidate_visual_bounds_m": {
+            "x": 1.2,
+            "y": 1.25,
+            "z": 1.2
+          },
+          "variant_brief": "Render the distinct moon sculpture silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        },
+        {
+          "source": "neighborhood-catalog.json",
+          "gameplay_id": "statue-3",
+          "source_model": "statue",
+          "name": "Stacked zen stones",
+          "name_zh": "禪意疊石",
+          "variant": 2,
+          "category": "decor",
+          "price": 49,
+          "color": "#d0a095",
+          "width": 1,
+          "depth": 1,
+          "grid_footprint_m": {
+            "width": 1.7,
+            "depth": 1.7
+          },
+          "candidate_visual_bounds_m": {
+            "x": 1.2,
+            "y": 1.25,
+            "z": 1.2
+          },
+          "variant_brief": "Render the distinct stacked zen stones silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        }
+      ],
+      "authoring": {
+        "units": "meters",
+        "up_axis": "+Y",
+        "front_axis": "+Z",
+        "pivot": "Bottom center of the physical support footprint, at y=0.",
+        "nominal_base_size_m": {
+          "x": 1.2,
+          "y": 1.25,
+          "z": 1.2
+        },
+        "scale_policy": "Use per-ID visual bounds without changing stored grid cells. Keep physical supports within their mapped footprint; any safe decorative overhang must pass existing collision and rotation checks."
+      },
+      "triangle_budget_candidate": {
+        "desktop_lod0": 4000,
+        "mobile_lod1": 1600,
+        "distant_lod2": 533,
+        "scope": "Per placed complete variant; textures and materials are shared between instances."
+      },
+      "material_texture_profile": "stone",
+      "animation_rigging": {
+        "required": false,
+        "note": "Static meshes; no baked animation. Keep sensible submesh names for future interaction."
+      },
+      "stage": 3
+    },
+    {
+      "asset_group_id": "pot",
+      "status": "planned_not_generated",
+      "kind": "placeable_item_family",
+      "input_art_prompt": "A small tactile terracotta or glazed ceramic planter with a thick irregular lip, visible soil, individual stems and natural botanical details.",
+      "reuse_strategy": "Reuse round pot and trough bases; tulip, cactus and herbs require their own plant meshes.",
+      "gameplay_mappings": [
+        {
+          "source": "neighborhood-catalog.json",
+          "gameplay_id": "pot-1",
+          "source_model": "pot",
+          "name": "Tulip pot",
+          "name_zh": "鬱金香盆栽",
+          "variant": 0,
+          "category": "plants",
+          "price": 18,
+          "color": "#b88f6f",
+          "width": 1,
+          "depth": 1,
+          "grid_footprint_m": {
+            "width": 1.7,
+            "depth": 1.7
+          },
+          "candidate_visual_bounds_m": {
+            "x": 1.2,
+            "y": 1.1,
+            "z": 0.65
+          },
+          "variant_brief": "Render the distinct tulip pot silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        },
+        {
+          "source": "neighborhood-catalog.json",
+          "gameplay_id": "pot-2",
+          "source_model": "pot",
+          "name": "Cactus pot",
+          "name_zh": "仙人掌盆栽",
+          "variant": 1,
+          "category": "plants",
+          "price": 25,
+          "color": "#90aaa2",
+          "width": 1,
+          "depth": 1,
+          "grid_footprint_m": {
+            "width": 1.7,
+            "depth": 1.7
+          },
+          "candidate_visual_bounds_m": {
+            "x": 1.2,
+            "y": 1.1,
+            "z": 0.65
+          },
+          "variant_brief": "Render the distinct cactus pot silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        },
+        {
+          "source": "neighborhood-catalog.json",
+          "gameplay_id": "pot-3",
+          "source_model": "pot",
+          "name": "Herb trough",
+          "name_zh": "香草長盆",
+          "variant": 2,
+          "category": "plants",
+          "price": 32,
+          "color": "#d0a095",
+          "width": 1,
+          "depth": 1,
+          "grid_footprint_m": {
+            "width": 1.7,
+            "depth": 1.7
+          },
+          "candidate_visual_bounds_m": {
+            "x": 1.2,
+            "y": 1.1,
+            "z": 0.65
+          },
+          "variant_brief": "Render the distinct herb trough silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        }
+      ],
+      "authoring": {
+        "units": "meters",
+        "up_axis": "+Y",
+        "front_axis": "+Z",
+        "pivot": "Bottom center of the physical support footprint, at y=0.",
+        "nominal_base_size_m": {
+          "x": 1.2,
+          "y": 1.1,
+          "z": 0.65
+        },
+        "scale_policy": "Use per-ID visual bounds without changing stored grid cells. Keep physical supports within their mapped footprint; any safe decorative overhang must pass existing collision and rotation checks."
+      },
+      "triangle_budget_candidate": {
+        "desktop_lod0": 5000,
+        "mobile_lod1": 2000,
+        "distant_lod2": 666,
+        "scope": "Per placed complete variant; textures and materials are shared between instances."
+      },
+      "material_texture_profile": "ceramic_foliage",
+      "animation_rigging": {
+        "required": false,
+        "note": "Separate woody structure from foliage. Optional vertex wind mask (root=0, foliage tip=1) may be authored in the game asset pipeline after generation; do not require a skeletal rig for every leaf."
+      },
+      "stage": 3
+    },
+    {
+      "asset_group_id": "pine",
+      "status": "planned_not_generated",
+      "kind": "placeable_item_family",
+      "input_art_prompt": "A natural stylized conifer with a tapered visible trunk, tiered irregular boughs and delicate needle clusters. Uneven silhouette, open gaps and subtle green variation; no stacked solid cones.",
+      "reuse_strategy": "Shared conifer branch and needle atlas; mountain pine, snow-tipped fir and young cedar keep distinct profiles. Snow is a separate cap/material mask.",
+      "gameplay_mappings": [
+        {
+          "source": "neighborhood-catalog.json",
+          "gameplay_id": "pine-1",
+          "source_model": "pine",
+          "name": "Mountain pine",
+          "name_zh": "山間松樹",
+          "variant": 0,
+          "category": "plants",
+          "price": 45,
+          "color": "#b88f6f",
+          "width": 1,
+          "depth": 1,
+          "grid_footprint_m": {
+            "width": 1.7,
+            "depth": 1.7
+          },
+          "candidate_visual_bounds_m": {
+            "x": 1.6,
+            "y": 3.0,
+            "z": 1.6
+          },
+          "variant_brief": "Render the distinct mountain pine silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        },
+        {
+          "source": "neighborhood-catalog.json",
+          "gameplay_id": "pine-2",
+          "source_model": "pine",
+          "name": "Snow tipped fir",
+          "name_zh": "雪頂冷杉",
+          "variant": 1,
+          "category": "plants",
+          "price": 52,
+          "color": "#90aaa2",
+          "width": 1,
+          "depth": 1,
+          "grid_footprint_m": {
+            "width": 1.7,
+            "depth": 1.7
+          },
+          "candidate_visual_bounds_m": {
+            "x": 1.6,
+            "y": 3.0,
+            "z": 1.6
+          },
+          "variant_brief": "Render the distinct snow tipped fir silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        },
+        {
+          "source": "neighborhood-catalog.json",
+          "gameplay_id": "pine-3",
+          "source_model": "pine",
+          "name": "Young cedar",
+          "name_zh": "小雪松",
+          "variant": 2,
+          "category": "plants",
+          "price": 59,
+          "color": "#d0a095",
+          "width": 1,
+          "depth": 1,
+          "grid_footprint_m": {
+            "width": 1.7,
+            "depth": 1.7
+          },
+          "candidate_visual_bounds_m": {
+            "x": 1.6,
+            "y": 3.0,
+            "z": 1.6
+          },
+          "variant_brief": "Render the distinct young cedar silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        }
+      ],
+      "authoring": {
+        "units": "meters",
+        "up_axis": "+Y",
+        "front_axis": "+Z",
+        "pivot": "Bottom center of the physical support footprint, at y=0.",
+        "nominal_base_size_m": {
+          "x": 1.6,
+          "y": 3.0,
+          "z": 1.6
+        },
+        "scale_policy": "Use per-ID visual bounds without changing stored grid cells. Keep physical supports within their mapped footprint; any safe decorative overhang must pass existing collision and rotation checks."
+      },
+      "triangle_budget_candidate": {
+        "desktop_lod0": 14000,
+        "mobile_lod1": 5500,
+        "distant_lod2": 1833,
+        "scope": "Per placed complete variant; textures and materials are shared between instances."
+      },
+      "material_texture_profile": "bark_foliage",
+      "animation_rigging": {
+        "required": false,
+        "note": "Separate woody structure from foliage. Optional vertex wind mask (root=0, foliage tip=1) may be authored in the game asset pipeline after generation; do not require a skeletal rig for every leaf."
+      },
+      "stage": 3
+    },
+    {
+      "asset_group_id": "mushroom",
+      "status": "planned_not_generated",
+      "kind": "placeable_item_family",
+      "input_art_prompt": "A small forest mushroom cluster with slender bent stems, fleshy caps, rounded irregular rims and optional tiny pale spots. The underside has fine gill detail in a normal map.",
+      "reuse_strategy": "Reuse stem and cap modules with separate red, golden and blue fairy palettes and cluster arrangements.",
+      "gameplay_mappings": [
+        {
+          "source": "neighborhood-catalog.json",
+          "gameplay_id": "mushroom-1",
+          "source_model": "mushroom",
+          "name": "Red mushroom cluster",
+          "name_zh": "紅菇群",
+          "variant": 0,
+          "category": "plants",
+          "price": 16,
+          "color": "#b88f6f",
+          "width": 1,
+          "depth": 1,
+          "grid_footprint_m": {
+            "width": 1.7,
+            "depth": 1.7
+          },
+          "candidate_visual_bounds_m": {
+            "x": 1.05,
+            "y": 0.85,
+            "z": 1.05
+          },
+          "variant_brief": "Render the distinct red mushroom cluster silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        },
+        {
+          "source": "neighborhood-catalog.json",
+          "gameplay_id": "mushroom-2",
+          "source_model": "mushroom",
+          "name": "Golden woodland mushrooms",
+          "name_zh": "金色林菇",
+          "variant": 1,
+          "category": "plants",
+          "price": 23,
+          "color": "#90aaa2",
+          "width": 1,
+          "depth": 1,
+          "grid_footprint_m": {
+            "width": 1.7,
+            "depth": 1.7
+          },
+          "candidate_visual_bounds_m": {
+            "x": 1.05,
+            "y": 0.85,
+            "z": 1.05
+          },
+          "variant_brief": "Render the distinct golden woodland mushrooms silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        },
+        {
+          "source": "neighborhood-catalog.json",
+          "gameplay_id": "mushroom-3",
+          "source_model": "mushroom",
+          "name": "Blue fairy mushrooms",
+          "name_zh": "藍色精靈菇",
+          "variant": 2,
+          "category": "plants",
+          "price": 30,
+          "color": "#d0a095",
+          "width": 1,
+          "depth": 1,
+          "grid_footprint_m": {
+            "width": 1.7,
+            "depth": 1.7
+          },
+          "candidate_visual_bounds_m": {
+            "x": 1.05,
+            "y": 0.85,
+            "z": 1.05
+          },
+          "variant_brief": "Render the distinct blue fairy mushrooms silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        }
+      ],
+      "authoring": {
+        "units": "meters",
+        "up_axis": "+Y",
+        "front_axis": "+Z",
+        "pivot": "Bottom center of the physical support footprint, at y=0.",
+        "nominal_base_size_m": {
+          "x": 1.05,
+          "y": 0.85,
+          "z": 1.05
+        },
+        "scale_policy": "Use per-ID visual bounds without changing stored grid cells. Keep physical supports within their mapped footprint; any safe decorative overhang must pass existing collision and rotation checks."
+      },
+      "triangle_budget_candidate": {
+        "desktop_lod0": 4500,
+        "mobile_lod1": 1800,
+        "distant_lod2": 600,
+        "scope": "Per placed complete variant; textures and materials are shared between instances."
+      },
+      "material_texture_profile": "organic",
+      "animation_rigging": {
+        "required": false,
+        "note": "Static meshes; no baked animation. Keep sensible submesh names for future interaction."
+      },
+      "stage": 3
+    },
+    {
+      "asset_group_id": "rock",
+      "status": "planned_not_generated",
+      "kind": "placeable_item_family",
+      "input_art_prompt": "Natural rounded garden stones with broad sculpted planes softened by erosion, subtle cracks and moss on upper crevices. Use readable large form before fine texture.",
+      "reuse_strategy": "Mossy boulder and pebble garden reuse scaled stone modules. Crystal cluster requires its own angular geometry and crystalline material; it is not a mossy boulder recolor.",
+      "gameplay_mappings": [
+        {
+          "source": "neighborhood-catalog.json",
+          "gameplay_id": "rock-1",
+          "source_model": "rock",
+          "name": "Mossy boulder",
+          "name_zh": "青苔大石",
+          "variant": 0,
+          "category": "decor",
+          "price": 12,
+          "color": "#b88f6f",
+          "width": 1,
+          "depth": 1,
+          "grid_footprint_m": {
+            "width": 1.7,
+            "depth": 1.7
+          },
+          "candidate_visual_bounds_m": {
+            "x": 1.25,
+            "y": 0.75,
+            "z": 1.25
+          },
+          "variant_brief": "Render the distinct mossy boulder silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        },
+        {
+          "source": "neighborhood-catalog.json",
+          "gameplay_id": "rock-2",
+          "source_model": "rock",
+          "name": "Crystal cluster",
+          "name_zh": "水晶簇",
+          "variant": 1,
+          "category": "decor",
+          "price": 19,
+          "color": "#90aaa2",
+          "width": 1,
+          "depth": 1,
+          "grid_footprint_m": {
+            "width": 1.7,
+            "depth": 1.7
+          },
+          "candidate_visual_bounds_m": {
+            "x": 1.25,
+            "y": 0.75,
+            "z": 1.25
+          },
+          "variant_brief": "Render the distinct crystal cluster silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        },
+        {
+          "source": "neighborhood-catalog.json",
+          "gameplay_id": "rock-3",
+          "source_model": "rock",
+          "name": "Pebble garden",
+          "name_zh": "卵石小景",
+          "variant": 2,
+          "category": "decor",
+          "price": 26,
+          "color": "#d0a095",
+          "width": 1,
+          "depth": 1,
+          "grid_footprint_m": {
+            "width": 1.7,
+            "depth": 1.7
+          },
+          "candidate_visual_bounds_m": {
+            "x": 1.25,
+            "y": 0.75,
+            "z": 1.25
+          },
+          "variant_brief": "Render the distinct pebble garden silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        }
+      ],
+      "authoring": {
+        "units": "meters",
+        "up_axis": "+Y",
+        "front_axis": "+Z",
+        "pivot": "Bottom center of the physical support footprint, at y=0.",
+        "nominal_base_size_m": {
+          "x": 1.25,
+          "y": 0.75,
+          "z": 1.25
+        },
+        "scale_policy": "Use per-ID visual bounds without changing stored grid cells. Keep physical supports within their mapped footprint; any safe decorative overhang must pass existing collision and rotation checks."
+      },
+      "triangle_budget_candidate": {
+        "desktop_lod0": 4500,
+        "mobile_lod1": 1800,
+        "distant_lod2": 600,
+        "scope": "Per placed complete variant; textures and materials are shared between instances."
+      },
+      "material_texture_profile": "stone_moss",
+      "animation_rigging": {
+        "required": false,
+        "note": "Static meshes; no baked animation. Keep sensible submesh names for future interaction."
+      },
+      "stage": 3
+    },
+    {
+      "asset_group_id": "rug",
+      "status": "planned_not_generated",
+      "kind": "placeable_item_family",
+      "input_art_prompt": "A soft low-profile garden textile with visible woven fibers, modest irregular hem and restrained border detail. Keep the placement plane flat and thin.",
+      "reuse_strategy": "Shared thin fabric base plus separate square picnic, round woven and meditation configurations; meditation cushion is removable.",
+      "gameplay_mappings": [
+        {
+          "source": "neighborhood-catalog.json",
+          "gameplay_id": "rug-1",
+          "source_model": "rug",
+          "name": "Picnic blanket",
+          "name_zh": "野餐格仔毯",
+          "variant": 0,
+          "category": "decor",
+          "price": 26,
+          "color": "#b88f6f",
+          "width": 2,
+          "depth": 2,
+          "grid_footprint_m": {
+            "width": 3.4,
+            "depth": 3.4
+          },
+          "candidate_visual_bounds_m": {
+            "x": 2.8,
+            "y": 0.05,
+            "z": 2.8
+          },
+          "variant_brief": "Render the distinct picnic blanket silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        },
+        {
+          "source": "neighborhood-catalog.json",
+          "gameplay_id": "rug-2",
+          "source_model": "rug",
+          "name": "Round woven rug",
+          "name_zh": "圓形藤織地毯",
+          "variant": 1,
+          "category": "decor",
+          "price": 33,
+          "color": "#90aaa2",
+          "width": 2,
+          "depth": 2,
+          "grid_footprint_m": {
+            "width": 3.4,
+            "depth": 3.4
+          },
+          "candidate_visual_bounds_m": {
+            "x": 2.8,
+            "y": 0.05,
+            "z": 2.8
+          },
+          "variant_brief": "Render the distinct round woven rug silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        },
+        {
+          "source": "neighborhood-catalog.json",
+          "gameplay_id": "rug-3",
+          "source_model": "rug",
+          "name": "Meditation mat",
+          "name_zh": "靜心地墊",
+          "variant": 2,
+          "category": "decor",
+          "price": 40,
+          "color": "#d0a095",
+          "width": 2,
+          "depth": 2,
+          "grid_footprint_m": {
+            "width": 3.4,
+            "depth": 3.4
+          },
+          "candidate_visual_bounds_m": {
+            "x": 2.8,
+            "y": 0.3,
+            "z": 2.8
+          },
+          "variant_brief": "Render the distinct meditation mat silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        }
+      ],
+      "authoring": {
+        "units": "meters",
+        "up_axis": "+Y",
+        "front_axis": "+Z",
+        "pivot": "Bottom center of the physical support footprint, at y=0.",
+        "nominal_base_size_m": {
+          "x": 2.8,
+          "y": 0.05,
+          "z": 2.8
+        },
+        "scale_policy": "Use per-ID visual bounds without changing stored grid cells. Keep physical supports within their mapped footprint; any safe decorative overhang must pass existing collision and rotation checks."
+      },
+      "triangle_budget_candidate": {
+        "desktop_lod0": 2500,
+        "mobile_lod1": 900,
+        "distant_lod2": 300,
+        "scope": "Per placed complete variant; textures and materials are shared between instances."
+      },
+      "material_texture_profile": "cloth",
+      "animation_rigging": {
+        "required": false,
+        "note": "Static meshes; no baked animation. Keep sensible submesh names for future interaction."
+      },
+      "stage": 3
+    },
+    {
+      "asset_group_id": "fence",
+      "status": "planned_not_generated",
+      "kind": "placeable_item_family",
+      "input_art_prompt": "A modular garden fence panel with hand-shaped timber posts, softened edges and believable pegged crossbars. Keep foliage separate from the structure.",
+      "reuse_strategy": "Reuse post and crossbar kit; pointed pickets, two-rail rustic panel and climbing leaf trellis are distinct configurations.",
+      "gameplay_mappings": [
+        {
+          "source": "neighborhood-catalog.json",
+          "gameplay_id": "fence-1",
+          "source_model": "fence",
+          "name": "Picket fence",
+          "name_zh": "白色尖頂籬笆",
+          "variant": 0,
+          "category": "structures",
+          "price": 20,
+          "color": "#b88f6f",
+          "width": 1,
+          "depth": 1,
+          "grid_footprint_m": {
+            "width": 1.7,
+            "depth": 1.7
+          },
+          "candidate_visual_bounds_m": {
+            "x": 1.45,
+            "y": 1.12,
+            "z": 0.28
+          },
+          "variant_brief": "Render the distinct picket fence silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        },
+        {
+          "source": "neighborhood-catalog.json",
+          "gameplay_id": "fence-2",
+          "source_model": "fence",
+          "name": "Rustic rail fence",
+          "name_zh": "原木橫欄",
+          "variant": 1,
+          "category": "structures",
+          "price": 27,
+          "color": "#90aaa2",
+          "width": 1,
+          "depth": 1,
+          "grid_footprint_m": {
+            "width": 1.7,
+            "depth": 1.7
+          },
+          "candidate_visual_bounds_m": {
+            "x": 1.45,
+            "y": 1.12,
+            "z": 0.28
+          },
+          "variant_brief": "Render the distinct rustic rail fence silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        },
+        {
+          "source": "neighborhood-catalog.json",
+          "gameplay_id": "fence-3",
+          "source_model": "fence",
+          "name": "Leaf trellis",
+          "name_zh": "攀葉格柵",
+          "variant": 2,
+          "category": "structures",
+          "price": 34,
+          "color": "#d0a095",
+          "width": 1,
+          "depth": 1,
+          "grid_footprint_m": {
+            "width": 1.7,
+            "depth": 1.7
+          },
+          "candidate_visual_bounds_m": {
+            "x": 1.45,
+            "y": 1.12,
+            "z": 0.28
+          },
+          "variant_brief": "Render the distinct leaf trellis silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        }
+      ],
+      "authoring": {
+        "units": "meters",
+        "up_axis": "+Y",
+        "front_axis": "+Z",
+        "pivot": "Bottom center of the physical support footprint, at y=0.",
+        "nominal_base_size_m": {
+          "x": 1.45,
+          "y": 1.12,
+          "z": 0.28
+        },
+        "scale_policy": "Use per-ID visual bounds without changing stored grid cells. Keep physical supports within their mapped footprint; any safe decorative overhang must pass existing collision and rotation checks."
+      },
+      "triangle_budget_candidate": {
+        "desktop_lod0": 4500,
+        "mobile_lod1": 1800,
+        "distant_lod2": 600,
+        "scope": "Per placed complete variant; textures and materials are shared between instances."
+      },
+      "material_texture_profile": "wood_foliage",
+      "animation_rigging": {
+        "required": false,
+        "note": "Static meshes; no baked animation. Keep sensible submesh names for future interaction."
+      },
+      "stage": 3
+    },
+    {
+      "asset_group_id": "sign",
+      "status": "planned_not_generated",
+      "kind": "placeable_item_family",
+      "input_art_prompt": "A small handcrafted timber sign with softened edges and exposed grain, designed with a clean blank readable face. No generated lettering, logos or painted nonsense.",
+      "reuse_strategy": "Reuse posts and blank signboards; welcome plaque, directional arrows and cafe menu frame have separate silhouettes. Text belongs to the game UI/material layer.",
+      "gameplay_mappings": [
+        {
+          "source": "neighborhood-catalog.json",
+          "gameplay_id": "sign-1",
+          "source_model": "sign",
+          "name": "Welcome sign",
+          "name_zh": "歡迎木牌",
+          "variant": 0,
+          "category": "decor",
+          "price": 18,
+          "color": "#b88f6f",
+          "width": 1,
+          "depth": 1,
+          "grid_footprint_m": {
+            "width": 1.7,
+            "depth": 1.7
+          },
+          "candidate_visual_bounds_m": {
+            "x": 1.3,
+            "y": 1.5,
+            "z": 0.4
+          },
+          "variant_brief": "Render the distinct welcome sign silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        },
+        {
+          "source": "neighborhood-catalog.json",
+          "gameplay_id": "sign-2",
+          "source_model": "sign",
+          "name": "Trail signpost",
+          "name_zh": "步道方向牌",
+          "variant": 1,
+          "category": "decor",
+          "price": 25,
+          "color": "#90aaa2",
+          "width": 1,
+          "depth": 1,
+          "grid_footprint_m": {
+            "width": 1.7,
+            "depth": 1.7
+          },
+          "candidate_visual_bounds_m": {
+            "x": 1.3,
+            "y": 1.5,
+            "z": 0.4
+          },
+          "variant_brief": "Render the distinct trail signpost silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        },
+        {
+          "source": "neighborhood-catalog.json",
+          "gameplay_id": "sign-3",
+          "source_model": "sign",
+          "name": "Cafe menu board",
+          "name_zh": "咖啡餐牌",
+          "variant": 2,
+          "category": "decor",
+          "price": 32,
+          "color": "#d0a095",
+          "width": 1,
+          "depth": 1,
+          "grid_footprint_m": {
+            "width": 1.7,
+            "depth": 1.7
+          },
+          "candidate_visual_bounds_m": {
+            "x": 1.3,
+            "y": 1.5,
+            "z": 0.4
+          },
+          "variant_brief": "Render the distinct cafe menu board silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        }
+      ],
+      "authoring": {
+        "units": "meters",
+        "up_axis": "+Y",
+        "front_axis": "+Z",
+        "pivot": "Bottom center of the physical support footprint, at y=0.",
+        "nominal_base_size_m": {
+          "x": 1.3,
+          "y": 1.5,
+          "z": 0.4
+        },
+        "scale_policy": "Use per-ID visual bounds without changing stored grid cells. Keep physical supports within their mapped footprint; any safe decorative overhang must pass existing collision and rotation checks."
+      },
+      "triangle_budget_candidate": {
+        "desktop_lod0": 3000,
+        "mobile_lod1": 1200,
+        "distant_lod2": 400,
+        "scope": "Per placed complete variant; textures and materials are shared between instances."
+      },
+      "material_texture_profile": "wood",
+      "animation_rigging": {
+        "required": false,
+        "note": "Static meshes; no baked animation. Keep sensible submesh names for future interaction."
+      },
+      "stage": 3
+    },
+    {
+      "asset_group_id": "feeder",
+      "status": "planned_not_generated",
+      "kind": "placeable_item_family",
+      "input_art_prompt": "A charming small pet or bird accessory built from tactile timber, ceramic or wicker. Soft practical edges, grounded construction, no animals fused to the object.",
+      "reuse_strategy": "A module kit, not one recolored shape: raised bird feeder with roof, low two-bowl stand, and circular woven resting bed. Generate only the needed configuration per mapped item.",
+      "gameplay_mappings": [
+        {
+          "source": "neighborhood-catalog.json",
+          "gameplay_id": "feeder-1",
+          "source_model": "feeder",
+          "name": "Bird feeder",
+          "name_zh": "小鳥餵食屋",
+          "variant": 0,
+          "category": "pets",
+          "price": 28,
+          "color": "#b88f6f",
+          "width": 1,
+          "depth": 1,
+          "grid_footprint_m": {
+            "width": 1.7,
+            "depth": 1.7
+          },
+          "candidate_visual_bounds_m": {
+            "x": 1.25,
+            "y": 1.8,
+            "z": 0.8
+          },
+          "variant_brief": "Render the distinct bird feeder silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        },
+        {
+          "source": "neighborhood-catalog.json",
+          "gameplay_id": "feeder-2",
+          "source_model": "feeder",
+          "name": "Pet bowl stand",
+          "name_zh": "寵物餐枱",
+          "variant": 1,
+          "category": "pets",
+          "price": 35,
+          "color": "#90aaa2",
+          "width": 1,
+          "depth": 1,
+          "grid_footprint_m": {
+            "width": 1.7,
+            "depth": 1.7
+          },
+          "candidate_visual_bounds_m": {
+            "x": 1.2,
+            "y": 0.5,
+            "z": 0.6
+          },
+          "variant_brief": "Render the distinct pet bowl stand silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        },
+        {
+          "source": "neighborhood-catalog.json",
+          "gameplay_id": "feeder-3",
+          "source_model": "feeder",
+          "name": "Pet resting basket",
+          "name_zh": "寵物休息窩",
+          "variant": 2,
+          "category": "pets",
+          "price": 42,
+          "color": "#d0a095",
+          "width": 1,
+          "depth": 1,
+          "grid_footprint_m": {
+            "width": 1.7,
+            "depth": 1.7
+          },
+          "candidate_visual_bounds_m": {
+            "x": 1.3,
+            "y": 0.5,
+            "z": 1.3
+          },
+          "variant_brief": "Render the distinct pet resting basket silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        }
+      ],
+      "authoring": {
+        "units": "meters",
+        "up_axis": "+Y",
+        "front_axis": "+Z",
+        "pivot": "Bottom center of the physical support footprint, at y=0.",
+        "nominal_base_size_m": {
+          "x": 1.25,
+          "y": 1.8,
+          "z": 0.8
+        },
+        "scale_policy": "Use per-ID visual bounds without changing stored grid cells. Keep physical supports within their mapped footprint; any safe decorative overhang must pass existing collision and rotation checks."
+      },
+      "triangle_budget_candidate": {
+        "desktop_lod0": 5000,
+        "mobile_lod1": 2000,
+        "distant_lod2": 666,
+        "scope": "Per placed complete variant; textures and materials are shared between instances."
+      },
+      "material_texture_profile": "wood_ceramic",
+      "animation_rigging": {
+        "required": false,
+        "note": "Static meshes; no baked animation. Keep sensible submesh names for future interaction."
+      },
+      "stage": 3
+    },
+    {
+      "asset_group_id": "basket",
+      "status": "planned_not_generated",
+      "kind": "placeable_item_family",
+      "input_art_prompt": "A practical garden basket or crate with a believable thick rim, subtle woven or plank structure and a small number of separate removable contents.",
+      "reuse_strategy": "Reuse wicker material, handles and container modules. Harvest basket, lidded picnic hamper and rigid tool crate need separate configuration meshes.",
+      "gameplay_mappings": [
+        {
+          "source": "neighborhood-catalog.json",
+          "gameplay_id": "basket-1",
+          "source_model": "basket",
+          "name": "Harvest basket",
+          "name_zh": "收成竹籃",
+          "variant": 0,
+          "category": "decor",
+          "price": 22,
+          "color": "#b88f6f",
+          "width": 1,
+          "depth": 1,
+          "grid_footprint_m": {
+            "width": 1.7,
+            "depth": 1.7
+          },
+          "candidate_visual_bounds_m": {
+            "x": 1.2,
+            "y": 0.85,
+            "z": 0.85
+          },
+          "variant_brief": "Render the distinct harvest basket silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        },
+        {
+          "source": "neighborhood-catalog.json",
+          "gameplay_id": "basket-2",
+          "source_model": "basket",
+          "name": "Picnic hamper",
+          "name_zh": "野餐藤籃",
+          "variant": 1,
+          "category": "decor",
+          "price": 29,
+          "color": "#90aaa2",
+          "width": 1,
+          "depth": 1,
+          "grid_footprint_m": {
+            "width": 1.7,
+            "depth": 1.7
+          },
+          "candidate_visual_bounds_m": {
+            "x": 1.2,
+            "y": 0.85,
+            "z": 0.85
+          },
+          "variant_brief": "Render the distinct picnic hamper silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        },
+        {
+          "source": "neighborhood-catalog.json",
+          "gameplay_id": "basket-3",
+          "source_model": "basket",
+          "name": "Gardening tool crate",
+          "name_zh": "園藝工具箱",
+          "variant": 2,
+          "category": "decor",
+          "price": 36,
+          "color": "#d0a095",
+          "width": 1,
+          "depth": 1,
+          "grid_footprint_m": {
+            "width": 1.7,
+            "depth": 1.7
+          },
+          "candidate_visual_bounds_m": {
+            "x": 1.2,
+            "y": 0.85,
+            "z": 0.85
+          },
+          "variant_brief": "Render the distinct gardening tool crate silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        }
+      ],
+      "authoring": {
+        "units": "meters",
+        "up_axis": "+Y",
+        "front_axis": "+Z",
+        "pivot": "Bottom center of the physical support footprint, at y=0.",
+        "nominal_base_size_m": {
+          "x": 1.2,
+          "y": 0.85,
+          "z": 0.85
+        },
+        "scale_policy": "Use per-ID visual bounds without changing stored grid cells. Keep physical supports within their mapped footprint; any safe decorative overhang must pass existing collision and rotation checks."
+      },
+      "triangle_budget_candidate": {
+        "desktop_lod0": 4500,
+        "mobile_lod1": 1800,
+        "distant_lod2": 600,
+        "scope": "Per placed complete variant; textures and materials are shared between instances."
+      },
+      "material_texture_profile": "wood_cloth",
+      "animation_rigging": {
+        "required": false,
+        "note": "Static meshes; no baked animation. Keep sensible submesh names for future interaction."
+      },
+      "stage": 3
+    },
+    {
+      "asset_group_id": "gazebo",
+      "status": "planned_not_generated",
+      "kind": "placeable_item_family",
+      "input_art_prompt": "An open small garden pavilion made from shaped timber posts and rafters, layered roof edges and readable joints. Spacious empty interior, unobstructed entrances and optional roses or tea furniture as separate meshes.",
+      "reuse_strategy": "Reuse posts and roof frame; open pavilion, rose-roof gazebo and tea pavilion need explicit roof/accessory variants.",
+      "gameplay_mappings": [
+        {
+          "source": "neighborhood-catalog.json",
+          "gameplay_id": "gazebo-1",
+          "source_model": "gazebo",
+          "name": "Open garden pavilion",
+          "name_zh": "開放花園亭",
+          "variant": 0,
+          "category": "structures",
+          "price": 120,
+          "color": "#b88f6f",
+          "width": 2,
+          "depth": 2,
+          "grid_footprint_m": {
+            "width": 3.4,
+            "depth": 3.4
+          },
+          "candidate_visual_bounds_m": {
+            "x": 3.2,
+            "y": 3.05,
+            "z": 3.2
+          },
+          "variant_brief": "Render the distinct open garden pavilion silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        },
+        {
+          "source": "neighborhood-catalog.json",
+          "gameplay_id": "gazebo-2",
+          "source_model": "gazebo",
+          "name": "Rose roof gazebo",
+          "name_zh": "玫瑰花頂涼亭",
+          "variant": 1,
+          "category": "structures",
+          "price": 127,
+          "color": "#90aaa2",
+          "width": 2,
+          "depth": 2,
+          "grid_footprint_m": {
+            "width": 3.4,
+            "depth": 3.4
+          },
+          "candidate_visual_bounds_m": {
+            "x": 3.2,
+            "y": 3.05,
+            "z": 3.2
+          },
+          "variant_brief": "Render the distinct rose roof gazebo silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        },
+        {
+          "source": "neighborhood-catalog.json",
+          "gameplay_id": "gazebo-3",
+          "source_model": "gazebo",
+          "name": "Tea pavilion",
+          "name_zh": "茶敘小亭",
+          "variant": 2,
+          "category": "structures",
+          "price": 134,
+          "color": "#d0a095",
+          "width": 2,
+          "depth": 2,
+          "grid_footprint_m": {
+            "width": 3.4,
+            "depth": 3.4
+          },
+          "candidate_visual_bounds_m": {
+            "x": 3.2,
+            "y": 3.05,
+            "z": 3.2
+          },
+          "variant_brief": "Render the distinct tea pavilion silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        }
+      ],
+      "authoring": {
+        "units": "meters",
+        "up_axis": "+Y",
+        "front_axis": "+Z",
+        "pivot": "Bottom center of the physical support footprint, at y=0.",
+        "nominal_base_size_m": {
+          "x": 3.2,
+          "y": 3.05,
+          "z": 3.2
+        },
+        "scale_policy": "Use per-ID visual bounds without changing stored grid cells. Keep physical supports within their mapped footprint; any safe decorative overhang must pass existing collision and rotation checks."
+      },
+      "triangle_budget_candidate": {
+        "desktop_lod0": 12000,
+        "mobile_lod1": 4800,
+        "distant_lod2": 1600,
+        "scope": "Per placed complete variant; textures and materials are shared between instances."
+      },
+      "material_texture_profile": "wood_foliage",
+      "animation_rigging": {
+        "required": false,
+        "note": "Static meshes; no baked animation. Keep sensible submesh names for future interaction."
+      },
+      "stage": 3
+    },
+    {
+      "asset_group_id": "telescope",
+      "status": "planned_not_generated",
+      "kind": "placeable_item_family",
+      "input_art_prompt": "A crafted brass-and-painted-metal garden instrument or light fixture, clean curved surfaces and subtle wear. Fine details should remain readable at game camera distance.",
+      "reuse_strategy": "Telescope uses separate tripod and angled optical tube; globe lamp and three-head lamp share post and globe modules. Do not present these as a single recolored telescope.",
+      "gameplay_mappings": [
+        {
+          "source": "neighborhood-catalog.json",
+          "gameplay_id": "telescope-1",
+          "source_model": "telescope",
+          "name": "Stargazing telescope",
+          "name_zh": "觀星望遠鏡",
+          "variant": 0,
+          "category": "lights",
+          "price": 55,
+          "color": "#b88f6f",
+          "width": 1,
+          "depth": 1,
+          "grid_footprint_m": {
+            "width": 1.7,
+            "depth": 1.7
+          },
+          "candidate_visual_bounds_m": {
+            "x": 1.35,
+            "y": 2.1,
+            "z": 1.25
+          },
+          "variant_brief": "Render the distinct stargazing telescope silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        },
+        {
+          "source": "neighborhood-catalog.json",
+          "gameplay_id": "telescope-2",
+          "source_model": "telescope",
+          "name": "Globe garden lamp",
+          "name_zh": "圓球庭園燈",
+          "variant": 1,
+          "category": "lights",
+          "price": 62,
+          "color": "#90aaa2",
+          "width": 1,
+          "depth": 1,
+          "grid_footprint_m": {
+            "width": 1.7,
+            "depth": 1.7
+          },
+          "candidate_visual_bounds_m": {
+            "x": 1.35,
+            "y": 2.1,
+            "z": 1.25
+          },
+          "variant_brief": "Render the distinct globe garden lamp silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        },
+        {
+          "source": "neighborhood-catalog.json",
+          "gameplay_id": "telescope-3",
+          "source_model": "telescope",
+          "name": "Three light lamp post",
+          "name_zh": "三頭街燈",
+          "variant": 2,
+          "category": "lights",
+          "price": 69,
+          "color": "#d0a095",
+          "width": 1,
+          "depth": 1,
+          "grid_footprint_m": {
+            "width": 1.7,
+            "depth": 1.7
+          },
+          "candidate_visual_bounds_m": {
+            "x": 1.35,
+            "y": 2.1,
+            "z": 1.25
+          },
+          "variant_brief": "Render the distinct three light lamp post silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        }
+      ],
+      "authoring": {
+        "units": "meters",
+        "up_axis": "+Y",
+        "front_axis": "+Z",
+        "pivot": "Bottom center of the physical support footprint, at y=0.",
+        "nominal_base_size_m": {
+          "x": 1.35,
+          "y": 2.1,
+          "z": 1.25
+        },
+        "scale_policy": "Use per-ID visual bounds without changing stored grid cells. Keep physical supports within their mapped footprint; any safe decorative overhang must pass existing collision and rotation checks."
+      },
+      "triangle_budget_candidate": {
+        "desktop_lod0": 5000,
+        "mobile_lod1": 2000,
+        "distant_lod2": 666,
+        "scope": "Per placed complete variant; textures and materials are shared between instances."
+      },
+      "material_texture_profile": "metal_light",
+      "animation_rigging": {
+        "required": false,
+        "note": "Static meshes; no baked animation. Keep sensible submesh names for future interaction."
+      },
+      "stage": 3
+    },
+    {
+      "asset_group_id": "broadleaf-tree",
+      "status": "planned_not_generated",
+      "kind": "placeable_item_family",
+      "input_art_prompt": "A mature stylized garden tree with a curved tapered trunk, natural roots and distinct layers of delicate leaves. Irregular airy crown with visible interior branches and believable bark, no solid sphere leaves.",
+      "reuse_strategy": "Reuse branch/root construction and foliage atlas organization. Oak has lobed foliage; olive narrow silver leaves; lemon glossy leaves and separate fruit; willow thin drooping sprays. Species-specific geometry is required.",
+      "gameplay_mappings": [
+        {
+          "source": "island-props.json",
+          "gameplay_id": "oak",
+          "source_model": "oak",
+          "name": "Oak tree",
+          "name_zh": "橡樹",
+          "variant": 0,
+          "category": "decor",
+          "price": 0,
+          "color": "#779268",
+          "width": 1,
+          "depth": 1,
+          "grid_footprint_m": {
+            "width": 1.7,
+            "depth": 1.7
+          },
+          "candidate_visual_bounds_m": {
+            "x": 3.8,
+            "y": 3.65,
+            "z": 3.6
+          },
+          "variant_brief": "Render the distinct oak tree silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        },
+        {
+          "source": "island-props.json",
+          "gameplay_id": "olive",
+          "source_model": "olive",
+          "name": "Olive tree",
+          "name_zh": "橄欖樹",
+          "variant": 0,
+          "category": "decor",
+          "price": 0,
+          "color": "#91a080",
+          "width": 1,
+          "depth": 1,
+          "grid_footprint_m": {
+            "width": 1.7,
+            "depth": 1.7
+          },
+          "candidate_visual_bounds_m": {
+            "x": 3.2,
+            "y": 3.15,
+            "z": 3.0
+          },
+          "variant_brief": "Render the distinct olive tree silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        },
+        {
+          "source": "island-props.json",
+          "gameplay_id": "lemon",
+          "source_model": "lemon",
+          "name": "Lemon tree",
+          "name_zh": "檸檬樹",
+          "variant": 0,
+          "category": "decor",
+          "price": 0,
+          "color": "#e5ca72",
+          "width": 1,
+          "depth": 1,
+          "grid_footprint_m": {
+            "width": 1.7,
+            "depth": 1.7
+          },
+          "candidate_visual_bounds_m": {
+            "x": 3.8,
+            "y": 3.65,
+            "z": 3.6
+          },
+          "variant_brief": "Render the distinct lemon tree silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        },
+        {
+          "source": "island-props.json",
+          "gameplay_id": "willow",
+          "source_model": "willow",
+          "name": "Silver willow",
+          "name_zh": "銀柳",
+          "variant": 0,
+          "category": "decor",
+          "price": 0,
+          "color": "#aec4ad",
+          "width": 1,
+          "depth": 1,
+          "grid_footprint_m": {
+            "width": 1.7,
+            "depth": 1.7
+          },
+          "candidate_visual_bounds_m": {
+            "x": 3.9,
+            "y": 3.9,
+            "z": 3.7
+          },
+          "variant_brief": "Render the distinct silver willow silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        }
+      ],
+      "authoring": {
+        "units": "meters",
+        "up_axis": "+Y",
+        "front_axis": "+Z",
+        "pivot": "Bottom center of the physical support footprint, at y=0.",
+        "nominal_base_size_m": {
+          "x": 3.8,
+          "y": 3.65,
+          "z": 3.6
+        },
+        "scale_policy": "Use the per-ID candidate visual bounds, preserve exact width/depth cells, and retain the existing world-pose anchor and rotation. Elevated tree crowns may overhang; root contact radius must remain <=0.65m."
+      },
+      "triangle_budget_candidate": {
+        "desktop_lod0": 18000,
+        "mobile_lod1": 7000,
+        "distant_lod2": 2333,
+        "scope": "Per placed complete variant; textures and materials are shared between instances."
+      },
+      "material_texture_profile": "bark_foliage",
+      "animation_rigging": {
+        "required": false,
+        "note": "Separate woody structure from foliage. Optional vertex wind mask (root=0, foliage tip=1) may be authored in the game asset pipeline after generation; do not require a skeletal rig for every leaf."
+      },
+      "stage": 3
+    },
+    {
+      "asset_group_id": "torii",
+      "status": "planned_not_generated",
+      "kind": "placeable_item_family",
+      "input_art_prompt": "A Japanese vermilion timber torii gate matching the reference: two substantial slightly tapering posts, fitted lintel and lower crossbar, gently lifted dark cap beam, wood grain beneath faded lacquer and subtle edge wear. Empty opening, no scenery or ground platform.",
+      "reuse_strategy": "One base gate reused for all owned Sakura islands; preserve its 2-by-1-cell footprint.",
+      "gameplay_mappings": [
+        {
+          "source": "island-props.json",
+          "gameplay_id": "torii",
+          "source_model": "torii",
+          "name": "Torii gate",
+          "name_zh": "鳥居",
+          "variant": 0,
+          "category": "decor",
+          "price": 0,
+          "color": "#b85146",
+          "width": 2,
+          "depth": 1,
+          "grid_footprint_m": {
+            "width": 3.4,
+            "depth": 1.7
+          },
+          "candidate_visual_bounds_m": {
+            "x": 3.15,
+            "y": 2.95,
+            "z": 0.55
+          },
+          "variant_brief": "Render the distinct torii gate silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        }
+      ],
+      "authoring": {
+        "units": "meters",
+        "up_axis": "+Y",
+        "front_axis": "+Z",
+        "pivot": "Bottom center of the physical support footprint, at y=0.",
+        "nominal_base_size_m": {
+          "x": 3.15,
+          "y": 2.95,
+          "z": 0.55
+        },
+        "scale_policy": "Use per-ID visual bounds without changing stored grid cells. Keep physical supports within their mapped footprint; any safe decorative overhang must pass existing collision and rotation checks."
+      },
+      "triangle_budget_candidate": {
+        "desktop_lod0": 7000,
+        "mobile_lod1": 2800,
+        "distant_lod2": 933,
+        "scope": "Per placed complete variant; textures and materials are shared between instances."
+      },
+      "material_texture_profile": "painted_wood",
+      "animation_rigging": {
+        "required": false,
+        "note": "Static meshes; no baked animation. Keep sensible submesh names for future interaction."
+      },
+      "stage": 1
+    },
+    {
+      "asset_group_id": "stone-lantern",
+      "status": "planned_not_generated",
+      "kind": "placeable_item_family",
+      "input_art_prompt": "A small Japanese stone lantern with a worn pedestal, open framed light chamber, subtly curved layered roof, finial and warm removable light insert. Tactile pale stone with restrained moss.",
+      "reuse_strategy": "Shared with all Sakura and moon themes; lantern glow remains a runtime emissive/light effect.",
+      "gameplay_mappings": [
+        {
+          "source": "island-props.json",
+          "gameplay_id": "stone-lantern",
+          "source_model": "stone-lantern",
+          "name": "Stone lantern",
+          "name_zh": "石燈籠",
+          "variant": 0,
+          "category": "decor",
+          "price": 0,
+          "color": "#a3b4ad",
+          "width": 1,
+          "depth": 1,
+          "grid_footprint_m": {
+            "width": 1.7,
+            "depth": 1.7
+          },
+          "candidate_visual_bounds_m": {
+            "x": 1,
+            "y": 1.48,
+            "z": 1
+          },
+          "variant_brief": "Render the distinct stone lantern silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        }
+      ],
+      "authoring": {
+        "units": "meters",
+        "up_axis": "+Y",
+        "front_axis": "+Z",
+        "pivot": "Bottom center of the physical support footprint, at y=0.",
+        "nominal_base_size_m": {
+          "x": 1,
+          "y": 1.48,
+          "z": 1
+        },
+        "scale_policy": "Use per-ID visual bounds without changing stored grid cells. Keep physical supports within their mapped footprint; any safe decorative overhang must pass existing collision and rotation checks."
+      },
+      "triangle_budget_candidate": {
+        "desktop_lod0": 5000,
+        "mobile_lod1": 2000,
+        "distant_lod2": 666,
+        "scope": "Per placed complete variant; textures and materials are shared between instances."
+      },
+      "material_texture_profile": "stone_light",
+      "animation_rigging": {
+        "required": false,
+        "note": "Static meshes; no baked animation. Keep sensible submesh names for future interaction."
+      },
+      "stage": 3
+    },
+    {
+      "asset_group_id": "bamboo",
+      "status": "planned_not_generated",
+      "kind": "placeable_item_family",
+      "input_art_prompt": "An airy bamboo grove of five varied stalks, visible raised nodes, slender natural branches and pointed individual leaves. Mildly curved stems, distinct green surface, clear gaps between stalks.",
+      "reuse_strategy": "Reuse stalk/node/leaf modules; varied height and rotation create grove density without new complete trees.",
+      "gameplay_mappings": [
+        {
+          "source": "island-props.json",
+          "gameplay_id": "bamboo",
+          "source_model": "bamboo",
+          "name": "Bamboo grove",
+          "name_zh": "竹叢",
+          "variant": 0,
+          "category": "decor",
+          "price": 0,
+          "color": "#829965",
+          "width": 1,
+          "depth": 1,
+          "grid_footprint_m": {
+            "width": 1.7,
+            "depth": 1.7
+          },
+          "candidate_visual_bounds_m": {
+            "x": 1.4,
+            "y": 2.7,
+            "z": 1.3
+          },
+          "variant_brief": "Render the distinct bamboo grove silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        }
+      ],
+      "authoring": {
+        "units": "meters",
+        "up_axis": "+Y",
+        "front_axis": "+Z",
+        "pivot": "Bottom center of the physical support footprint, at y=0.",
+        "nominal_base_size_m": {
+          "x": 1.4,
+          "y": 2.7,
+          "z": 1.3
+        },
+        "scale_policy": "Use per-ID visual bounds without changing stored grid cells. Keep physical supports within their mapped footprint; any safe decorative overhang must pass existing collision and rotation checks."
+      },
+      "triangle_budget_candidate": {
+        "desktop_lod0": 6000,
+        "mobile_lod1": 2400,
+        "distant_lod2": 800,
+        "scope": "Per placed complete variant; textures and materials are shared between instances."
+      },
+      "material_texture_profile": "organic",
+      "animation_rigging": {
+        "required": false,
+        "note": "Separate woody structure from foliage. Optional vertex wind mask (root=0, foliage tip=1) may be authored in the game asset pipeline after generation; do not require a skeletal rig for every leaf."
+      },
+      "stage": 3
+    },
+    {
+      "asset_group_id": "bamboo-water",
+      "status": "planned_not_generated",
+      "kind": "placeable_item_family",
+      "input_art_prompt": "A Japanese bamboo water spout above a shallow worn stone basin. Hollow bamboo ends, raised nodes and pivoted tilting tube; separate clear water insert and stream attachment.",
+      "reuse_strategy": "Reuse bamboo stalks and a basin; the tilt tube must be an independent pivoted mesh.",
+      "gameplay_mappings": [
+        {
+          "source": "island-props.json",
+          "gameplay_id": "bamboo-water",
+          "source_model": "bamboo-water",
+          "name": "Bamboo water feature",
+          "name_zh": "竹筧",
+          "variant": 0,
+          "category": "decor",
+          "price": 0,
+          "color": "#87a176",
+          "width": 1,
+          "depth": 1,
+          "grid_footprint_m": {
+            "width": 1.7,
+            "depth": 1.7
+          },
+          "candidate_visual_bounds_m": {
+            "x": 1.3,
+            "y": 1.05,
+            "z": 1.3
+          },
+          "variant_brief": "Render the distinct bamboo water feature silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        }
+      ],
+      "authoring": {
+        "units": "meters",
+        "up_axis": "+Y",
+        "front_axis": "+Z",
+        "pivot": "Bottom center of the physical support footprint, at y=0.",
+        "nominal_base_size_m": {
+          "x": 1.3,
+          "y": 1.05,
+          "z": 1.3
+        },
+        "scale_policy": "Use per-ID visual bounds without changing stored grid cells. Keep physical supports within their mapped footprint; any safe decorative overhang must pass existing collision and rotation checks."
+      },
+      "triangle_budget_candidate": {
+        "desktop_lod0": 5500,
+        "mobile_lod1": 2200,
+        "distant_lod2": 733,
+        "scope": "Per placed complete variant; textures and materials are shared between instances."
+      },
+      "material_texture_profile": "stone_water",
+      "animation_rigging": {
+        "required": false,
+        "note": "Separate basin, water insert and outlet locator. Water ripples and flowing stream remain runtime effects; bamboo-water additionally needs a named tilt_spout mesh with a local pivot."
+      },
+      "stage": 3
+    },
+    {
+      "asset_group_id": "water-lily",
+      "status": "planned_not_generated",
+      "kind": "placeable_item_family",
+      "input_art_prompt": "A shallow weathered stone bowl with a thin separate water surface, four naturally cupped lily leaves and a detailed pale pink-purple water lily flower.",
+      "reuse_strategy": "Reuse lily leaves and blossoms with the lotus-pool fountain variant, preserving each gameplay ID.",
+      "gameplay_mappings": [
+        {
+          "source": "island-props.json",
+          "gameplay_id": "water-lily",
+          "source_model": "water-lily",
+          "name": "Water lily bowl",
+          "name_zh": "睡蓮盆",
+          "variant": 0,
+          "category": "decor",
+          "price": 0,
+          "color": "#bfabc8",
+          "width": 1,
+          "depth": 1,
+          "grid_footprint_m": {
+            "width": 1.7,
+            "depth": 1.7
+          },
+          "candidate_visual_bounds_m": {
+            "x": 1.35,
+            "y": 0.6,
+            "z": 1.35
+          },
+          "variant_brief": "Render the distinct water lily bowl silhouette using this family brief. Preserve this exact ID and all stored footprint metadata."
+        }
+      ],
+      "authoring": {
+        "units": "meters",
+        "up_axis": "+Y",
+        "front_axis": "+Z",
+        "pivot": "Bottom center of the physical support footprint, at y=0.",
+        "nominal_base_size_m": {
+          "x": 1.35,
+          "y": 0.6,
+          "z": 1.35
+        },
+        "scale_policy": "Use per-ID visual bounds without changing stored grid cells. Keep physical supports within their mapped footprint; any safe decorative overhang must pass existing collision and rotation checks."
+      },
+      "triangle_budget_candidate": {
+        "desktop_lod0": 5500,
+        "mobile_lod1": 2200,
+        "distant_lod2": 733,
+        "scope": "Per placed complete variant; textures and materials are shared between instances."
+      },
+      "material_texture_profile": "stone_water",
+      "animation_rigging": {
+        "required": false,
+        "note": "Separate basin, water insert and outlet locator. Water ripples and flowing stream remain runtime effects; bamboo-water additionally needs a named tilt_spout mesh with a local pivot."
+      },
+      "stage": 3
+    },
+    {
+      "asset_group_id": "mossy-cliff-rock",
+      "status": "integrated_local_validated",
+      "kind": "environment_module",
+      "input_art_prompt": "A reusable floating-island cliff rock module matching the reference: broad pale blue-gray weathered stone faces, asymmetric fractures, readable eroded strata, warm moss along its upper lip and a few separate hanging vines. Strong three-dimensional sculpted silhouette with a deeper tapered lower face. One rock module only, no complete island, cloud, tree, platform or baked landscape.",
+      "gameplay_mappings": [],
+      "authoring": {
+        "units": "meters",
+        "up_axis": "+Y",
+        "front_axis": "+Z",
+        "pivot": "Top back attachment center at y=0; body extends down to y=-3m. +Z points out from the island cliff.",
+        "nominal_base_size_m": {
+          "x": 2.4,
+          "y": 3.0,
+          "z": 1.5
+        },
+        "placement_requirement": "Attach below the existing playable island rim; no generated cliff geometry may move the navigable ground, bridge entrances or island radius."
+      },
+      "triangle_budget_candidate": {
+        "desktop_lod0": 8000,
+        "mobile_lod1": 3000,
+        "distant_lod2": 1000
+      },
+      "material_texture_profile": "stone_moss",
+      "animation_rigging": {
+        "required": false,
+        "note": "Static mesh."
+      },
+      "stage": 0,
+      "reuse_strategy": "Rotate, mirror only when UVs allow, and scale a small approved rock module set around the visual island hull. Use the same stone material for smaller boulders; keep the flat gameplay surface unchanged.",
+      "generation": {
+        "task_id": "a728f3d6-5bed-4b22-875a-6d3bf30c32f8",
+        "credits_consumed": 40,
+        "requested_face_limit": 8000,
+        "source_triangles": 14745,
+        "prepared_triangles": 7999,
+        "texture_size_px": 2048,
+        "prepared_bytes": 1831980,
+        "runtime_url": "/models/garden/tripo-v1/cliff.glb",
+        "receipt": "artifacts/garden-tripo-v1/RECEIPT.md",
+        "integration": "Overlapping instanced cliff walls on the original island and purchased islands; geometry remains below the playable surface."
+      }
+    },
+    {
+      "asset_group_id": "timber-rope-bridge",
+      "status": "planned_not_generated",
+      "kind": "environment_module",
+      "input_art_prompt": "A handcrafted floating-garden footbridge kit: thick weathered honey-colored timber planks with worn rounded edges, wooden support posts, natural rope loops and under-beams. Visible joinery and subtle grain. Flat unobstructed deck. Deliver a short repeatable deck span with end posts and separate rails, no island or background.",
+      "gameplay_mappings": [],
+      "authoring": {
+        "units": "meters",
+        "up_axis": "+Y",
+        "front_axis": "+X along bridge travel; width is Z",
+        "pivot": "Deck top center at y=0; under-beams below zero, handrails above.",
+        "nominal_base_size_m": {
+          "x": 1.25,
+          "y": 1.4,
+          "z": 2.5
+        },
+        "deck_width_m": 2.5,
+        "module_length_m": 1.25,
+        "deck_top_y": 0,
+        "rail_clearance_requirement": "Rails and posts must remain outside the existing walk corridor. Preserve each bridge bounds exactly."
+      },
+      "triangle_budget_candidate": {
+        "desktop_lod0": 6500,
+        "mobile_lod1": 2500,
+        "distant_lod2": 833
+      },
+      "material_texture_profile": "wood",
+      "animation_rigging": {
+        "required": false,
+        "note": "Static mesh."
+      },
+      "stage": 1,
+      "reuse_strategy": "Repeat deck modules and trim the end spans to each exact existing bridge length; reuse bench wood materials. Do not scale the walkway width or bend the collision plane.",
+      "plot_bridge_mappings": [
+        {
+          "plot_id": "terrace",
+          "x": 15.5,
+          "z": 0,
+          "halfX": 3.6,
+          "halfZ": 1.25,
+          "travel_axis": "X"
+        },
+        {
+          "plot_id": "meadow",
+          "x": -15.5,
+          "z": 0,
+          "halfX": 3.6,
+          "halfZ": 1.25,
+          "travel_axis": "X"
+        },
+        {
+          "plot_id": "orchard",
+          "x": 0,
+          "z": -13.5,
+          "halfX": 1.25,
+          "halfZ": 3.6,
+          "travel_axis": "Z"
+        },
+        {
+          "plot_id": "retreat",
+          "x": 5,
+          "z": 13.5,
+          "halfX": 1.25,
+          "halfZ": 3.6,
+          "travel_axis": "Z"
+        },
+        {
+          "plot_id": "tea-garden",
+          "x": 29.5,
+          "z": 0.0,
+          "halfX": 3.7,
+          "halfZ": 1.25,
+          "travel_axis": "X"
+        },
+        {
+          "plot_id": "sunrise-estate",
+          "x": 52.5,
+          "z": 0.0,
+          "halfX": 3.7,
+          "halfZ": 1.25,
+          "travel_axis": "X"
+        },
+        {
+          "plot_id": "wildwood",
+          "x": -29.5,
+          "z": 0.0,
+          "halfX": 3.7,
+          "halfZ": 1.25,
+          "travel_axis": "X"
+        },
+        {
+          "plot_id": "cloud-estate",
+          "x": -52.5,
+          "z": 0.0,
+          "halfX": 3.7,
+          "halfZ": 1.25,
+          "travel_axis": "X"
+        },
+        {
+          "plot_id": "pine-grove",
+          "x": 0.0,
+          "z": -27.5,
+          "halfX": 1.25,
+          "halfZ": 3.7,
+          "travel_axis": "Z"
+        },
+        {
+          "plot_id": "forest-estate",
+          "x": 0.0,
+          "z": -50.5,
+          "halfX": 1.25,
+          "halfZ": 3.7,
+          "travel_axis": "Z"
+        },
+        {
+          "plot_id": "moon-garden",
+          "x": 5.0,
+          "z": 27.5,
+          "halfX": 1.25,
+          "halfZ": 3.7,
+          "travel_axis": "Z"
+        },
+        {
+          "plot_id": "moon-estate",
+          "x": 5.0,
+          "z": 50.5,
+          "halfX": 1.25,
+          "halfZ": 3.7,
+          "travel_axis": "Z"
+        }
+      ]
+    },
+    {
+      "asset_group_id": "gardener",
+      "status": "planned_not_generated",
+      "kind": "character",
+      "input_art_prompt": "An original friendly garden explorer in the reference aesthetic: gently rounded expressive face, compact body, broad woven straw hat with sage band, rolled cream sleeves, sage green gardening overalls/apron, small stitched leather satchel and practical rounded boots. Real cloth seams, soft fabric folds and tactile hat weave; charming stylized proportions with convincing three-dimensional surfaces. Neutral A-pose, both hands and feet visible, separate watering can accessory, no scenery.",
+      "gameplay_mappings": [],
+      "authoring": {
+        "units": "meters",
+        "up_axis": "+Y",
+        "front_axis": "+Z",
+        "pivot": "Bottom center at y=0.",
+        "nominal_base_size_m": {
+          "x": 1,
+          "y": 1.83,
+          "z": 0.85
+        }
+      },
+      "triangle_budget_candidate": {
+        "desktop_lod0": 20000,
+        "mobile_lod1": 9000,
+        "distant_lod2": 3000
+      },
+      "material_texture_profile": "character",
+      "animation_rigging": {
+        "required": true,
+        "bind_pose": "Neutral A-pose, feet on y=0, face toward +Z, clean deforming topology.",
+        "required_bone_roles": [
+          "root",
+          "hips",
+          "spine",
+          "chest",
+          "neck",
+          "head",
+          "left_upper_arm",
+          "left_forearm",
+          "left_hand",
+          "right_upper_arm",
+          "right_forearm",
+          "right_hand",
+          "left_thigh",
+          "left_shin",
+          "left_foot",
+          "right_thigh",
+          "right_shin",
+          "right_foot"
+        ],
+        "required_attachments": [
+          "left_hand_grip",
+          "right_hand_grip",
+          "hat",
+          "back_satchel",
+          "watering_can_spout"
+        ],
+        "clip_requirements": [
+          "idle",
+          "walk",
+          "run",
+          "sit",
+          "water",
+          "plant",
+          "harvest",
+          "forage",
+          "wave",
+          "swing_seated"
+        ],
+        "clip_delivery_status": "planned_not_generated; generation/rigging/retarget capability must be verified from the connected provider, and missing clips must be authored before claiming animated integration.",
+        "integration_requirement": "The current procedural IK uses upper/lower arm lengths .23/.24m and leg lengths .23/.24m; retain current action/contact behavior through an explicit skeletal adapter and contact tests. A skinned GLB is not a drop-in replacement for the existing Group rig."
+      },
+      "stage": 2,
+      "reuse_strategy": "One compatible humanoid body and skeleton for the player, Jun, Hana, Bo and visitors. Use outfit material masks and separate notebook, glasses or travel accessories, preserving existing avatar palette IDs.",
+      "runtime_role_mappings": [
+        {
+          "role": "player",
+          "avatar_palette_ids": [
+            "sage",
+            "clay",
+            "indigo",
+            "rose"
+          ]
+        },
+        {
+          "role": "resident",
+          "id": "jun",
+          "palette": "sage"
+        },
+        {
+          "role": "resident",
+          "id": "hana",
+          "palette": "rose",
+          "accessory": "notebook"
+        },
+        {
+          "role": "resident",
+          "id": "bo",
+          "palette": "indigo",
+          "accessory": "round glasses"
+        },
+        {
+          "role": "visitor",
+          "avatar_palette_ids": [
+            "sage",
+            "clay",
+            "indigo",
+            "rose"
+          ]
+        }
+      ]
+    },
+    {
+      "asset_group_id": "mint-bunny",
+      "status": "planned_not_generated",
+      "kind": "pet",
+      "input_art_prompt": "A soft cream-and-mint rabbit with long expressive ears, compact haunches, small pink nose and plush rounded paws; gentle mint accent, natural fur detail, no accessories fused to its legs. Neutral standing pose, all four paws clearly separated, fully visible from every side, facing +Z, no floor or background.",
+      "gameplay_mappings": [],
+      "authoring": {
+        "units": "meters",
+        "up_axis": "+Y",
+        "front_axis": "+Z",
+        "pivot": "Bottom center at y=0.",
+        "nominal_base_size_m": {
+          "x": 0.5778,
+          "y": 1.0,
+          "z": 0.9111
+        },
+        "normalization_requirement": "The existing personal pet loader rescales the longest model dimension to 1m and puts min.y at zero. Author longest dimension 1m to avoid unexpected double scaling; validate final parent scale and paw contacts in-game."
+      },
+      "triangle_budget_candidate": {
+        "desktop_lod0": 10000,
+        "mobile_lod1": 4500,
+        "distant_lod2": 1500
+      },
+      "material_texture_profile": "fur",
+      "animation_rigging": {
+        "required": true,
+        "required_bone_roles": [
+          "root",
+          "body",
+          "neck",
+          "head",
+          "front_left_upper",
+          "front_left_lower",
+          "front_left_paw",
+          "front_right_upper",
+          "front_right_lower",
+          "front_right_paw",
+          "back_left_upper",
+          "back_left_lower",
+          "back_left_paw",
+          "back_right_upper",
+          "back_right_lower",
+          "back_right_paw",
+          "tail_base"
+        ],
+        "optional_bone_roles": [
+          "tail_tip",
+          "ear_left",
+          "ear_right"
+        ],
+        "required_clip_names": [
+          "idle",
+          "walk"
+        ],
+        "optional_clip_names": [
+          "trot",
+          "sit",
+          "ear_twitch"
+        ],
+        "integration_requirement": "Export in-place looping walk and idle clips with no root translation. Existing GLTF loader recognizes walk|run|trot and idle|rest|breath; validate loop continuity, blend and floor contact. Bunny walk may be a small hop cycle but keep the walk clip name. No claim that Tripo has generated these clips before actual inspection.",
+        "clip_delivery_status": "planned_not_generated"
+      },
+      "stage": 2,
+      "reuse_strategy": "Reuse a shared quadruped bone-role convention and compatible locomotion naming; preserve species-specific body, ear and tail geometry.",
+      "pet_mapping": {
+        "preset_id": "mint-bunny",
+        "choice_id": "preset:mint-bunny",
+        "name": "Mochi",
+        "kind": "Mint bunny"
+      }
+    },
+    {
+      "asset_group_id": "cream-cat",
+      "status": "planned_not_generated",
+      "kind": "pet",
+      "input_art_prompt": "A small warm cream cat with subtle ginger shading, rounded muzzle, distinct paws, alert ears and gently curved tail; soft fur detail and a calm friendly expression. Neutral standing pose, all four paws clearly separated, fully visible from every side, facing +Z, no floor or background.",
+      "gameplay_mappings": [],
+      "authoring": {
+        "units": "meters",
+        "up_axis": "+Y",
+        "front_axis": "+Z",
+        "pivot": "Bottom center at y=0.",
+        "nominal_base_size_m": {
+          "x": 0.45,
+          "y": 0.65,
+          "z": 1.0
+        },
+        "normalization_requirement": "The existing personal pet loader rescales the longest model dimension to 1m and puts min.y at zero. Author longest dimension 1m to avoid unexpected double scaling; validate final parent scale and paw contacts in-game."
+      },
+      "triangle_budget_candidate": {
+        "desktop_lod0": 10000,
+        "mobile_lod1": 4500,
+        "distant_lod2": 1500
+      },
+      "material_texture_profile": "fur",
+      "animation_rigging": {
+        "required": true,
+        "required_bone_roles": [
+          "root",
+          "body",
+          "neck",
+          "head",
+          "front_left_upper",
+          "front_left_lower",
+          "front_left_paw",
+          "front_right_upper",
+          "front_right_lower",
+          "front_right_paw",
+          "back_left_upper",
+          "back_left_lower",
+          "back_left_paw",
+          "back_right_upper",
+          "back_right_lower",
+          "back_right_paw",
+          "tail_base"
+        ],
+        "optional_bone_roles": [
+          "tail_tip",
+          "ear_left",
+          "ear_right"
+        ],
+        "required_clip_names": [
+          "idle",
+          "walk"
+        ],
+        "optional_clip_names": [
+          "trot",
+          "sit",
+          "ear_twitch"
+        ],
+        "integration_requirement": "Export in-place looping walk and idle clips with no root translation. Existing GLTF loader recognizes walk|run|trot and idle|rest|breath; validate loop continuity, blend and floor contact. Bunny walk may be a small hop cycle but keep the walk clip name. No claim that Tripo has generated these clips before actual inspection.",
+        "clip_delivery_status": "planned_not_generated"
+      },
+      "stage": 2,
+      "reuse_strategy": "Reuse a shared quadruped bone-role convention and compatible locomotion naming; preserve species-specific body, ear and tail geometry.",
+      "pet_mapping": {
+        "preset_id": "cream-cat",
+        "choice_id": "preset:cream-cat",
+        "name": "Biscuit",
+        "kind": "Cream cat"
+      }
+    },
+    {
+      "asset_group_id": "honey-shiba",
+      "status": "planned_not_generated",
+      "kind": "pet",
+      "input_art_prompt": "A small honey-gold shiba dog with cream muzzle and chest, pointed ears, rounded dark nose, readable paws and a fluffy curled tail; an expressive gentle face matching the reference companion. Neutral standing pose, all four paws clearly separated, fully visible from every side, facing +Z, no floor or background.",
+      "gameplay_mappings": [],
+      "authoring": {
+        "units": "meters",
+        "up_axis": "+Y",
+        "front_axis": "+Z",
+        "pivot": "Bottom center at y=0.",
+        "nominal_base_size_m": {
+          "x": 0.47,
+          "y": 0.7,
+          "z": 1.0
+        },
+        "normalization_requirement": "The existing personal pet loader rescales the longest model dimension to 1m and puts min.y at zero. Author longest dimension 1m to avoid unexpected double scaling; validate final parent scale and paw contacts in-game."
+      },
+      "triangle_budget_candidate": {
+        "desktop_lod0": 10000,
+        "mobile_lod1": 4500,
+        "distant_lod2": 1500
+      },
+      "material_texture_profile": "fur",
+      "animation_rigging": {
+        "required": true,
+        "required_bone_roles": [
+          "root",
+          "body",
+          "neck",
+          "head",
+          "front_left_upper",
+          "front_left_lower",
+          "front_left_paw",
+          "front_right_upper",
+          "front_right_lower",
+          "front_right_paw",
+          "back_left_upper",
+          "back_left_lower",
+          "back_left_paw",
+          "back_right_upper",
+          "back_right_lower",
+          "back_right_paw",
+          "tail_base"
+        ],
+        "optional_bone_roles": [
+          "tail_tip",
+          "ear_left",
+          "ear_right"
+        ],
+        "required_clip_names": [
+          "idle",
+          "walk"
+        ],
+        "optional_clip_names": [
+          "trot",
+          "sit",
+          "ear_twitch"
+        ],
+        "integration_requirement": "Export in-place looping walk and idle clips with no root translation. Existing GLTF loader recognizes walk|run|trot and idle|rest|breath; validate loop continuity, blend and floor contact. Bunny walk may be a small hop cycle but keep the walk clip name. No claim that Tripo has generated these clips before actual inspection.",
+        "clip_delivery_status": "planned_not_generated"
+      },
+      "stage": 2,
+      "reuse_strategy": "Reuse a shared quadruped bone-role convention and compatible locomotion naming; preserve species-specific body, ear and tail geometry.",
+      "pet_mapping": {
+        "preset_id": "honey-shiba",
+        "choice_id": "preset:honey-shiba",
+        "name": "Miso",
+        "kind": "Honey shiba"
+      }
+    },
+    {
+      "asset_group_id": "pond-capybara",
+      "status": "planned_not_generated",
+      "kind": "pet",
+      "input_art_prompt": "A gentle small warm-brown capybara with a broad rounded muzzle, tiny ears, sturdy short legs and velvety fur; a separate small lily-bud accessory, calm grounded silhouette. Neutral standing pose, all four paws clearly separated, fully visible from every side, facing +Z, no floor or background.",
+      "gameplay_mappings": [],
+      "authoring": {
+        "units": "meters",
+        "up_axis": "+Y",
+        "front_axis": "+Z",
+        "pivot": "Bottom center at y=0.",
+        "nominal_base_size_m": {
+          "x": 0.55,
+          "y": 0.62,
+          "z": 1.0
+        },
+        "normalization_requirement": "The existing personal pet loader rescales the longest model dimension to 1m and puts min.y at zero. Author longest dimension 1m to avoid unexpected double scaling; validate final parent scale and paw contacts in-game."
+      },
+      "triangle_budget_candidate": {
+        "desktop_lod0": 10000,
+        "mobile_lod1": 4500,
+        "distant_lod2": 1500
+      },
+      "material_texture_profile": "fur",
+      "animation_rigging": {
+        "required": true,
+        "required_bone_roles": [
+          "root",
+          "body",
+          "neck",
+          "head",
+          "front_left_upper",
+          "front_left_lower",
+          "front_left_paw",
+          "front_right_upper",
+          "front_right_lower",
+          "front_right_paw",
+          "back_left_upper",
+          "back_left_lower",
+          "back_left_paw",
+          "back_right_upper",
+          "back_right_lower",
+          "back_right_paw",
+          "tail_base"
+        ],
+        "optional_bone_roles": [
+          "tail_tip",
+          "ear_left",
+          "ear_right"
+        ],
+        "required_clip_names": [
+          "idle",
+          "walk"
+        ],
+        "optional_clip_names": [
+          "trot",
+          "sit",
+          "ear_twitch"
+        ],
+        "integration_requirement": "Export in-place looping walk and idle clips with no root translation. Existing GLTF loader recognizes walk|run|trot and idle|rest|breath; validate loop continuity, blend and floor contact. Bunny walk may be a small hop cycle but keep the walk clip name. No claim that Tripo has generated these clips before actual inspection.",
+        "clip_delivery_status": "planned_not_generated"
+      },
+      "stage": 2,
+      "reuse_strategy": "Reuse a shared quadruped bone-role convention and compatible locomotion naming; preserve species-specific body, ear and tail geometry.",
+      "pet_mapping": {
+        "preset_id": "pond-capybara",
+        "choice_id": "preset:pond-capybara",
+        "name": "Pebble",
+        "kind": "Pond capybara"
+      }
+    },
+    {
+      "asset_group_id": "cloud-fox",
+      "status": "planned_not_generated",
+      "kind": "pet",
+      "input_art_prompt": "A small silver-white cloud fox with soft pale blue-gray shading, tall delicate ears, compact paws and one broad fluffy sweeping tail; warm expressive eyes and a friendly natural face, no wing or cloud pedestal. Neutral standing pose, all four paws clearly separated, fully visible from every side, facing +Z, no floor or background.",
+      "gameplay_mappings": [],
+      "authoring": {
+        "units": "meters",
+        "up_axis": "+Y",
+        "front_axis": "+Z",
+        "pivot": "Bottom center at y=0.",
+        "nominal_base_size_m": {
+          "x": 0.45,
+          "y": 0.72,
+          "z": 1.0
+        },
+        "normalization_requirement": "The existing personal pet loader rescales the longest model dimension to 1m and puts min.y at zero. Author longest dimension 1m to avoid unexpected double scaling; validate final parent scale and paw contacts in-game."
+      },
+      "triangle_budget_candidate": {
+        "desktop_lod0": 10000,
+        "mobile_lod1": 4500,
+        "distant_lod2": 1500
+      },
+      "material_texture_profile": "fur",
+      "animation_rigging": {
+        "required": true,
+        "required_bone_roles": [
+          "root",
+          "body",
+          "neck",
+          "head",
+          "front_left_upper",
+          "front_left_lower",
+          "front_left_paw",
+          "front_right_upper",
+          "front_right_lower",
+          "front_right_paw",
+          "back_left_upper",
+          "back_left_lower",
+          "back_left_paw",
+          "back_right_upper",
+          "back_right_lower",
+          "back_right_paw",
+          "tail_base"
+        ],
+        "optional_bone_roles": [
+          "tail_tip",
+          "ear_left",
+          "ear_right"
+        ],
+        "required_clip_names": [
+          "idle",
+          "walk"
+        ],
+        "optional_clip_names": [
+          "trot",
+          "sit",
+          "ear_twitch"
+        ],
+        "integration_requirement": "Export in-place looping walk and idle clips with no root translation. Existing GLTF loader recognizes walk|run|trot and idle|rest|breath; validate loop continuity, blend and floor contact. Bunny walk may be a small hop cycle but keep the walk clip name. No claim that Tripo has generated these clips before actual inspection.",
+        "clip_delivery_status": "planned_not_generated"
+      },
+      "stage": 2,
+      "reuse_strategy": "Reuse a shared quadruped bone-role convention and compatible locomotion naming; preserve species-specific body, ear and tail geometry.",
+      "pet_mapping": {
+        "preset_id": "cloud-fox",
+        "choice_id": "preset:cloud-fox",
+        "name": "Nimbus",
+        "kind": "Cloud fox"
+      }
+    },
+    {
+      "asset_group_id": "groundcover-kit",
+      "status": "planned_not_generated",
+      "kind": "environment_module",
+      "input_art_prompt": "A reusable small group of natural garden groundcover: curved narrow grass blades, a low fern, tiny white daisies with yellow centers and one dangling ivy strand. Individual readable leaves and petals with soft warm-green color variation. Separate modules on neutral background, no soil disk or entire landscape.",
+      "gameplay_mappings": [],
+      "authoring": {
+        "units": "meters",
+        "up_axis": "+Y",
+        "front_axis": "+Z",
+        "pivot": "Bottom center at y=0.",
+        "nominal_base_size_m": {
+          "x": 1,
+          "y": 0.6,
+          "z": 1
+        }
+      },
+      "triangle_budget_candidate": {
+        "desktop_lod0": 5000,
+        "mobile_lod1": 1800,
+        "distant_lod2": 600
+      },
+      "material_texture_profile": "wood_foliage",
+      "animation_rigging": {
+        "required": false,
+        "note": "Static mesh."
+      },
+      "stage": 3,
+      "reuse_strategy": "Instance separated grass, fern, flower and vine submeshes around island rims. Keep all existing buildable cells and bridge entrances clear; avoid generating a separate complete lawn per island."
+    },
+    {
+      "asset_group_id": "distant-ruins-kit",
+      "status": "planned_not_generated",
+      "kind": "environment_module",
+      "input_art_prompt": "A restrained distant ancient-stone ruin kit for floating sky islands: a broken arch, one slender lookout tower and a short ruined stair, softly eroded pale stone and sparse moss, elegant readable silhouette. Separate reusable structures, no clouds or complete landscape.",
+      "gameplay_mappings": [],
+      "authoring": {
+        "units": "meters",
+        "up_axis": "+Y",
+        "front_axis": "+Z",
+        "pivot": "Bottom center at y=0.",
+        "nominal_base_size_m": {
+          "x": 4,
+          "y": 8,
+          "z": 4
+        }
+      },
+      "triangle_budget_candidate": {
+        "desktop_lod0": 10000,
+        "mobile_lod1": 3000,
+        "distant_lod2": 1000
+      },
+      "material_texture_profile": "stone_moss",
+      "animation_rigging": {
+        "required": false,
+        "note": "Static mesh."
+      },
+      "stage": 3,
+      "reuse_strategy": "Reuse arch and tower modules only in existing distant decorative sky scenery. They remain non-interactive and outside the navigable island network; atmosphere and cloud depth remain runtime render effects."
+    }
+  ],
+  "coverage": {
+    "shop_items": 60,
+    "theme_prop_items": 12,
+    "unique_gameplay_ids": 72,
+    "placeable_base_families": 30,
+    "total_asset_groups_including_environment_characters_pets": 40,
+    "preset_pets": 5,
+    "resident_ids": 3,
+    "plot_bridge_mappings": 12,
+    "themes_with_complete_item_coverage": 6,
+    "missing_gameplay_ids": [],
+    "duplicate_gameplay_ids": [],
+    "footprint_mismatches": [],
+    "metadata_fields_checked": [
+      "source_model",
+      "variant",
+      "width",
+      "depth",
+      "price",
+      "color",
+      "category"
+    ],
+    "execution_state": "planned_not_generated"
+  },
+  "not_generated_by_this_manifest": [
+    "No new models, textures, rigs or clips have been generated.",
+    "No output URLs, task IDs, credit use or provider completion are claimed.",
+    "Clouds, sun, fog, dynamic shadows, bloom, water motion, player control and island editing are renderer/game systems; a generated full-scene mesh does not replace them.",
+    "Existing personal user-created pet IDs and models are preserved; only the five known preset candidates are listed for regeneration."
+  ]
+}

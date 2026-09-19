@@ -81,6 +81,11 @@ export function createGardenerMotion(world: World) {
       world.upperBody.position.z = 0;
       const riding = ["riding", "stopping", "dismounting"].includes(state.swing.mode);
       world.swingPivot.rotation.x = reduced ? 0 : state.swing.angle;
+      if(state.rest){
+        world.hero.position.set(state.player.x,state.rest.height-.94,state.player.z);world.hero.rotation.set(0,state.player.facing,0);world.upperBody.rotation.set(0,0,0);world.head.rotation.x=.08;
+        for(let i=0;i<2;i++){target.set(i===0?-.15:.15,1.04-state.rest.height,.48);solve(world.legRigs[i],target,legPole);target.set(i===0?-.25:.25,-.12,.24);solve(world.armRigs[i],target,armPole[i]);}
+        world.can.visible=world.stream.visible=false;world.hero.updateMatrixWorld(true);return {action:"rest",progress:1,contact:true,handError:0,travel};
+      }
       if (riding) {
         const sit = smooth(0, 1, state.swing.seated);
         // The seat, both ropes and rider share the same pivot transform.

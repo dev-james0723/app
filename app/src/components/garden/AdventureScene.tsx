@@ -1,13 +1,20 @@
 "use client";
+import { gardenLightDirection, positionGardenSun } from './garden-lighting';
+import { createGardenContactMaterial } from './garden-surfaces';
+import { createGardenVistas } from './garden-vistas';
+import { createGardenPresentationRenderer } from './garden-presentation-renderer';
 
 import { useEffect, useRef, type RefObject } from "react";
 import * as THREE from "three";
+import { gardenPlots, gardenLandContains, type NeighborhoodFrame } from "@/lib/garden/neighborhood";
+import { createIslandEditorWorld } from "./island-editor-world";
+import { allIslandItems, itemWorldPose, type IslandEditorFrame } from "@/lib/garden/island-layout";
+import { createNeighborhoodWorld } from "./neighborhood-world";
 import { attachPersonalPet } from "./personal-pet-model";
 import { createGardenSky } from "./sky-atmosphere";
 import { createPetMotion } from "./pet-motion";
 import { createGardenerMotion } from "./gardener-motion";
-import type { GardenAtmosphere } from "@/lib/garden/presentation";
-import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { GARDEN_CAMERA_RANGE, type GardenAtmosphere } from "@/lib/garden/presentation";
 import {
   ADVENTURE,
   ADVENTURE_POND,
@@ -34,6 +41,8 @@ type Props = GardenWorldOptions & {
   drawRef: RefObject<AdventureDraw | null>;
   cameraRef: RefObject<AdventureCamera>;
   pondRef?: RefObject<PondFrame>;
+  neighborhoodRef?: RefObject<NeighborhoodFrame>;
+  editorRef?: RefObject<IslandEditorFrame>;
   reducedMotion: boolean;
   quality: GardenQuality;
   active: boolean;
@@ -51,6 +60,8 @@ export default function AdventureScene({
   drawRef,
   cameraRef,
   pondRef: suppliedPondRef,
+  neighborhoodRef,
+  editorRef,
   reducedMotion,
   quality,
   active,
@@ -108,11 +119,12 @@ export default function AdventureScene({
     const scene = new THREE.Scene();
     scene.background = new THREE.Color("#c4dce7");
     scene.fog = new THREE.Fog("#c4dce7", 45, 150);
-    const sky = createGardenSky(scene);
+    const sky = createGardenSky(scene,mobile||quality==="battery");
+    const vistas = createGardenVistas(scene);
     const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 400);
     camera.position.set(18, 23, 28);
     camera.lookAt(0, 0, 0);
-    const hemisphere = new THREE.HemisphereLight("#fff7e4", "#687967", 1.3);
+    const hemisphere = new THREE.HemisphereLight("#c1dcf5", "#8c8866", .75);
     scene.add(hemisphere);
     const sun = new THREE.DirectionalLight(
       options.dark ? "#cee6ff" : "#fff0c5",
@@ -130,19 +142,20 @@ export default function AdventureScene({
       far: 55,
     });
     sun.shadow.camera.updateProjectionMatrix();
-    sun.shadow.bias = -0.0006;
-    sun.shadow.normalBias = 0.045;
+    sun.shadow.bias = -0.00015;
+    sun.shadow.normalBias = 0.025;
     scene.add(sun, sun.target);
     const rim = new THREE.DirectionalLight("#d5f3df", 0.55);
     rim.position.set(6, 9, -12);
     scene.add(rim);
-    const pmrem = new THREE.PMREMGenerator(renderer),
-      room = new RoomEnvironment();
-    const environment = pmrem.fromScene(room, 0.02);
-    scene.environment = environment.texture;
+    const presentationRenderer = createGardenPresentationRenderer(renderer,scene,camera,!mobile&&quality!=='battery');
     scene.environmentIntensity = 0.3;
-    room.dispose();
-    pmrem.dispose();
+    const shadowFocus=new THREE.Vector3(),lightDirection=new THREE.Vector3();
+    let shadowExtent=22;
+    const contactGeometry=new THREE.PlaneGeometry(1,1),contactMaterial=createGardenContactMaterial(.3);
+    const heroContact=new THREE.Mesh(contactGeometry,contactMaterial),petContact=new THREE.Mesh(contactGeometry,contactMaterial);
+    for(const contact of [heroContact,petContact]){contact.rotation.x=-Math.PI/2;scene.add(contact);}
+    heroContact.scale.set(.75,.58,1);petContact.scale.set(.65,.5,1);
     const world = createAdventureWorld(stateRef.current, {
       ...options,
       collection: collectionKey
@@ -159,6 +172,9 @@ export default function AdventureScene({
     const personalPet = personalPetUrl
       ? attachPersonalPet(world.buddy, personalPetUrl, onPetModelState)
       : null;
+    const neighborhood = createNeighborhoodWorld(world);
+    scene.add(neighborhood.root);
+    const editorWorld=createIslandEditorWorld();scene.add(editorWorld.root);
     const gardenerMotion = createGardenerMotion(world);
     const petMotion = createPetMotion(world);
     const livingPond = createPondWorld();
@@ -198,6 +214,7 @@ export default function AdventureScene({
     function setResolution() {
       renderer.setPixelRatio(Math.max(0.8, baseDpr() * adaptiveScale));
       renderer.setSize(element!.clientWidth, element!.clientHeight);
+      presentationRenderer.setSize(element!.clientWidth,element!.clientHeight);
     }
     function draw(state: AdventureState, time: number) {
       const dt = Math.min(0.05, Math.max(0, (time - lastTime) / 1000));
@@ -206,9 +223,17 @@ export default function AdventureScene({
       if (quality === "battery" && time - lastDraw < 1000 / 31) return;
       lastDraw = time;
       const motion = live.current.reducedMotion ? 0 : state.elapsed;
+      world.hero.userData.gardenTime=motion;world.updateSurfaces(motion,live.current.reducedMotion);
+      heroContact.position.set(state.player.x,.009,state.player.z);petContact.position.set(state.buddy.x,.01,state.buddy.z);petContact.visible=live.current.buddyEnabled;
       livingPond.update(pondRef.current, dt, state.phase === "playing" && live.current.active, live.current.reducedMotion);
       world.pondLegacy.visible = !pondRef.current.world;
       const pose = gardenerMotion.update(state, dt, live.current.reducedMotion);
+      const editing=editorRef?.current;
+      const savedFrame=neighborhoodRef?.current??null;
+      let displayFrame=savedFrame;
+      if(editing&&savedFrame){const land=editing.preview??savedFrame.estate;const hide=(items:typeof land.items)=>items.map(i=>i.id===editing.draft?.id?{...i,plot:null}:i);displayFrame={...savedFrame,estate:{...savedFrame.estate,...land,items:hide(land.items),themeItems:hide(land.themeItems??[])}};}
+      neighborhood.update(displayFrame,dt,state.phase==="playing"&&live.current.active,live.current.reducedMotion);
+      editorWorld.update(editing??null);
       world.buddy.visible = live.current.buddyEnabled;
       // Paw sole: (-0.028 + (0.09 - 0.08) * 0.8) equals the ground at -0.02.
       world.buddy.position.set(state.buddy.x, -0.028, state.buddy.z);
@@ -220,6 +245,7 @@ export default function AdventureScene({
       const buddyDistance = Math.hypot(state.buddy.x - lastBuddyX, state.buddy.z - lastBuddyZ);
       const petPose = petMotion.update(buddyDistance, dt, live.current.reducedMotion);
       personalPet?.update(dt, petPose.moving);
+      world.buddy.scale.y=THREE.MathUtils.lerp(world.buddy.scale.y,world.buddy.scale.x*(state.rest&&!petPose.moving?.66:1),live.current.reducedMotion?1:1-Math.exp(-dt*5));
       lastBuddyX = state.buddy.x;
       lastBuddyZ = state.buddy.z;
       state.beds.forEach((bed, i) => {
@@ -329,7 +355,12 @@ export default function AdventureScene({
         world.burst.computeBoundingSphere();
       }
       const view = cameraRef.current;
-      if (pondRef.current.open && live.current.active) {
+      if(editing){
+        camera.clearViewOffset();const plot=gardenPlots.find(p=>p.id===editing.plot)!;
+        desiredLook.set(plot.x+editing.pan.x,0,plot.z+editing.pan.z);
+        const range=Math.max(plot.radius*1.7,view.distance)*Math.max(1,.85/camera.aspect);
+        desiredCamera.set(desiredLook.x+Math.sin(view.yaw)*range*Math.cos(Math.max(.65,view.pitch)),range*Math.sin(Math.max(.65,view.pitch)),desiredLook.z+Math.cos(view.yaw)*range*Math.cos(Math.max(.65,view.pitch)));
+      } else if (pondRef.current.open && live.current.active) {
         const width = element!.clientWidth, height = element!.clientHeight;
         // Reserve actual screen space for the controls while keeping the raycast projection aligned.
         camera.setViewOffset(width, height, width <= 700 ? 0 : -175, width <= 700 ? height * 0.23 : 0, width, height);
@@ -359,6 +390,7 @@ export default function AdventureScene({
       look.lerp(desiredLook, follow);
       camera.position.lerp(desiredCamera, follow);
       camera.lookAt(look);
+      camera.updateMatrixWorld();
       const climate = sky.update(
         live.current.atmosphere,
         motion,
@@ -366,7 +398,11 @@ export default function AdventureScene({
         live.current.reducedMotion,
         camera,
       );
-      sun.intensity = 0.35 + climate.daylight * 2.2 - climate.rain * 0.25;
+      gardenLightDirection(live.current.atmosphere,lightDirection);
+      shadowFocus.copy(look);shadowFocus.y=0;
+      const activePlot=editing&&gardenPlots.find(p=>p.id===editing.plot);
+      shadowExtent=positionGardenSun(sun,shadowFocus,lightDirection,activePlot?Math.max(activePlot.radius+7,view.distance*.9):view.overview?40:Math.max(22,view.distance*.9));
+      sun.intensity = .5 + climate.daylight * 2.75 * (1-climate.overcast*.65);
       world.canopy.scale.z = THREE.MathUtils.lerp(
         world.canopy.scale.z,
         state.shelterOpen ? 1 : 0.06,
@@ -381,18 +417,18 @@ export default function AdventureScene({
           ? "#bbd3ef"
           : live.current.atmosphere.twilight > 0.4
             ? "#ffd1a0"
-            : "#fff1d9",
+            : "#ffe3ad",
       );
-      hemisphere.intensity = 0.38 + climate.daylight * 1.05;
-      rim.intensity = 0.35 + (1 - climate.daylight) * 0.2;
-      renderer.toneMappingExposure = 0.85 + climate.daylight * 0.2;
-      scene.environmentIntensity = 0.12 + climate.daylight * 0.28;
+      hemisphere.intensity = 0.46 + climate.daylight * .42;
+      rim.intensity = 0.2 + (1 - climate.daylight) * 0.14;
+      renderer.toneMappingExposure = 0.98 + climate.daylight * .02;
+      scene.environmentIntensity = 0.13 + climate.daylight * 0.2;
       (scene.fog as THREE.Fog).color.copy(climate.horizon);
       (scene.fog as THREE.Fog).far =
-        live.current.atmosphere.weather === "mist" ? 75 : 150;
+        live.current.atmosphere.weather === "mist" ? 110 : 310;
       world.glowMaterial.emissiveIntensity =
         0.18 + (1 - climate.daylight) * 1.7;
-      renderer.render(scene, camera);
+      presentationRenderer.render();
       if (!sampleStart) sampleStart = time;
       frames++;
       if (time - sampleStart >= 1500) {
@@ -414,8 +450,14 @@ export default function AdventureScene({
           }
         }
       }
+      const projectPoint=(x:number,z:number)=>{const v=new THREE.Vector3(x,.06,z).project(camera);return {x:(v.x+1)/2,y:(1-v.y)/2};};
+      const editorPlot=editing&&gardenPlots.find(p=>p.id===editing.plot);
       renderer.domElement.dataset.gardenDiagnostics = JSON.stringify({
-        version: 3,
+        editor: editing&&editorPlot?{plot:editing.plot,valid:editing.valid,draft:editing.draft,grid:editing.grid,step:editing.step,points:[[-3,-3],[3,-3],[-3,3],[3,3],[0,0],[4,4],[-4,4]].map(([x,z])=>({world:{x:editorPlot.x+x,z:editorPlot.z+z},screen:projectPoint(editorPlot.x+x,editorPlot.z+z)})),items:allIslandItems(savedFrame!.estate).filter(i=>i.plot===editing.plot).map(i=>({id:i.id,kind:i.kind,screen:projectPoint(itemWorldPose(i)!.x,itemWorldPose(i)!.z)}))}:null,
+        rest:state.rest??null,
+        version: 5,
+        importedAssets: neighborhood.root.userData.importedAssets,
+        visual: {shadowCenter:shadowFocus.toArray(),shadowExtent,lightDirection:lightDirection.toArray(),surfaceVersion:5,cloudMode:mobile||quality==='battery'?'layered':'volume',cloudLayers:3},
         atmosphere: live.current.atmosphere,
         motion: pose,
         companion: {
@@ -479,8 +521,13 @@ export default function AdventureScene({
       const [a, b] = [...pointers.values()];
       return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : 0;
     }
+    function editPoint(e:PointerEvent,pick:boolean){const rect=renderer.domElement.getBoundingClientRect();pointer.set(((e.clientX-rect.left)/rect.width)*2-1,-((e.clientY-rect.top)/rect.height)*2+1);ray.setFromCamera(pointer,camera);if(ray.ray.intersectPlane(ground,hit))editorRef?.current?.onPoint({x:hit.x,z:hit.z},pick);}
+    let cameraGesture=false,spaceHeld=false;
+    const cameraKey=(e:KeyboardEvent)=>{if(editorRef?.current&&e.code==='Space'){spaceHeld=e.type==='keydown';e.preventDefault();e.stopImmediatePropagation();}};
+    window.addEventListener('keydown',cameraKey,true);window.addEventListener('keyup',cameraKey,true);
     function down(e: PointerEvent) {
-      if (!live.current.active || e.button !== 0) return;
+      if (!live.current.active || (e.button !== 0 && !(editorRef?.current&&e.button===1))) return;
+      cameraGesture=e.button===1||spaceHeld;
       pointers.set(e.pointerId, {
         x: e.clientX,
         y: e.clientY,
@@ -493,6 +540,7 @@ export default function AdventureScene({
         pinchDistance = pinchGap();
       }
       renderer.domElement.setPointerCapture(e.pointerId);
+      if(editorRef?.current&&pointers.size===1&&!cameraGesture)editPoint(e,true);
     }
     function move(e: PointerEvent) {
       const p = pointers.get(e.pointerId);
@@ -506,15 +554,17 @@ export default function AdventureScene({
         if (pinchDistance > 3 && gap > 3)
           cameraRef.current.distance = THREE.MathUtils.clamp(
             (cameraRef.current.distance * pinchDistance) / gap,
-            7,
-            30,
+            GARDEN_CAMERA_RANGE.min,
+            GARDEN_CAMERA_RANGE.max,
           );
         cameraRef.current.overview = false;
+        if(editorRef?.current){editorRef.current.pan.x-=dx*.018;editorRef.current.pan.z-=dy*.018;}
         pinchDistance = gap;
         return;
       }
       if (multiGesture) return;
       if (Math.hypot(p.x - p.startX, p.y - p.startY) > 7) p.dragged = true;
+      if(editorRef?.current&&!cameraGesture){if(p.dragged)editPoint(e,false);return;}
       if (p.dragged) {
         cameraRef.current.overview = false;
         cameraRef.current.yaw -= dx * 0.006;
@@ -535,7 +585,7 @@ export default function AdventureScene({
         multiGesture = false;
         pinchDistance = 0;
       } else pinchDistance = pinchGap();
-      if (tap) {
+      if (tap && !editorRef?.current) {
         const rect = renderer.domElement.getBoundingClientRect();
         pointer.set(
           ((e.clientX - rect.left) / rect.width) * 2 - 1,
@@ -544,7 +594,7 @@ export default function AdventureScene({
         ray.setFromCamera(pointer, camera);
         if (
           ray.ray.intersectPlane(ground, hit) &&
-          Math.hypot(hit.x / ADVENTURE.radiusX, hit.z / ADVENTURE.radiusZ) < 1.03
+          gardenLandContains({x:hit.x,z:hit.z},neighborhoodRef?.current?.estate.plots??[])
         ) {
           if (pondRef.current.open) {
             const slot = pondSlotAt(hit.x, hit.z);
@@ -566,6 +616,7 @@ export default function AdventureScene({
       end(e, true);
     }
     function clearPointers() {
+      spaceHeld=false;
       pointers.clear();
       multiGesture = false;
       pinchDistance = 0;
@@ -575,8 +626,8 @@ export default function AdventureScene({
       e.preventDefault();
       cameraRef.current.distance = THREE.MathUtils.clamp(
         cameraRef.current.distance + e.deltaY * 0.012,
-        7,
-        30,
+        GARDEN_CAMERA_RANGE.min,
+        GARDEN_CAMERA_RANGE.max,
       );
     }
     function lost(e: Event) {
@@ -619,10 +670,15 @@ export default function AdventureScene({
       canvas.removeEventListener("wheel", zoom);
       canvas.removeEventListener("webglcontextlost", lost);
       sky.dispose();
+      vistas.dispose();
+      contactGeometry.dispose();contactMaterial.dispose();
       personalPet?.dispose();
+      neighborhood.dispose();
+      editorWorld.dispose();
+      window.removeEventListener("keydown",cameraKey,true);window.removeEventListener("keyup",cameraKey,true);
       world.dispose();
       livingPond.dispose();
-      environment.dispose();
+      presentationRenderer.dispose();
       sun.shadow.map?.dispose();
       renderer.dispose();
       renderer.forceContextLoss();
@@ -635,6 +691,8 @@ export default function AdventureScene({
     drawRef,
     cameraRef,
     pondRef,
+    neighborhoodRef,
+    editorRef,
     quality,
     options.dark,
     options.pet,

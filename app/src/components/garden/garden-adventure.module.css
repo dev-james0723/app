@@ -1405,3 +1405,26 @@
     bottom: max(300px, calc(env(safe-area-inset-bottom) + 276px));
   }
 }
+
+.presetLibrary { margin: 12px 0 24px; }
+.presetHeading { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.presetHeading h3 { margin:0; font-size:1.15rem; }
+.presetHeading span { color:#4c6657; font-size:.75rem; }
+.presetLibrary > p { max-width:60ch; color:#526356; font-size:.85rem; line-height:1.6; }
+.presetGrid { display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:12px; margin-top:16px; }
+.presetCard { border:2px solid transparent; border-radius:20px; overflow:hidden; min-width:0; }
+.presetCard[data-selected="true"] { border-color:#587b66; box-shadow:0 0 0 2px #f4f4e9; }
+.presetPortrait { position:relative; padding:0!important; border:0!important; width:100%; display:block; background:transparent!important; cursor:pointer; }
+.presetPortrait img { width:100%; height:auto; display:block; aspect-ratio:16/15; object-fit:contain; }
+.presetPortrait span { position:absolute; bottom:7px; right:10px; padding:4px 7px; border-radius:20px; background:#ffffffa8; font-size:.65rem; color:#314e3d; }
+.presetCopy { padding:4px 12px 12px; }
+.presetCopy strong { display:block; color:#2b4234; font-size:1rem; }
+.presetCopy small { color:#556650; font-size:.73rem; }
+.presetCopy p { color:#405443; font-size:.75rem; line-height:1.5; min-height:3em; }
+.presetCopy button { width:100%; min-height:44px; border:1px solid #5a786645!important; border-radius:12px!important; background:#ffffff9e!important; color:#314e3d; font-size:.78rem; }
+.presetCopy button[aria-pressed="true"] { background:#4a7058!important; color:#fff; }
+.presetPortrait:focus-visible,.presetCopy button:focus-visible { outline:3px solid #315b9b; outline-offset:-3px; }
+.presetPreview { margin-top:16px; padding:14px; border:1px solid #afc4b5; border-radius:18px; }
+.presetPreview > div:first-child { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.presetPreview p { font-size:.78rem; color:#526356; }
+@media(max-width:480px) { .presetGrid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; } .presetCopy { padding:4px 9px 10px; } }

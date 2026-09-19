@@ -1,0 +1,34 @@
+{
+  "state": "standalone design prototype only; no application or account writes",
+  "passed": true,
+  "checks": [
+    {
+      "name": "all three generated concept plates load",
+      "passed": true
+    },
+    {
+      "name": "theme and size prices update consistently",
+      "passed": true
+    },
+    {
+      "name": "world grid can be shown and hidden",
+      "passed": true
+    },
+    {
+      "name": "fine nudge, rotation, placement and undo operate on the world draft",
+      "passed": true
+    },
+    {
+      "name": "collision blocks confirmation and cancel leaves the original layout intact",
+      "passed": true
+    },
+    {
+      "name": "phone layout fits and tap-to-place works",
+      "passed": true
+    },
+    {
+      "name": "prototype has no uncaught runtime errors",
+      "passed": true
+    }
+  ]
+}

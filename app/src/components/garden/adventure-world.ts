@@ -1,3 +1,5 @@
+import { createGardenSurfaces } from './garden-surfaces';
+import { gardenCanopy, roundedGardenBox } from './garden-scenery';
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import {
@@ -39,6 +41,7 @@ export function createAdventureWorld(
   const root = new THREE.Group(),
     scenery = new THREE.Group();
   root.add(scenery);
+  const surfaces=createGardenSurfaces();
   const geometrySet = new Set<THREE.BufferGeometry>(),
     materialSet = new Set<THREE.Material>(),
     textures: THREE.Texture[] = [];
@@ -48,7 +51,7 @@ export function createAdventureWorld(
   }
   const sphere = geo(new THREE.SphereGeometry(1, 16, 10));
   const rock = geo(new THREE.IcosahedronGeometry(1, 1));
-  const box = geo(new THREE.BoxGeometry(1, 1, 1));
+  const box = geo(roundedGardenBox(1, 1, 1));
   const cylinder = geo(new THREE.CylinderGeometry(1, 1, 1, 16));
   const tapered = geo(new THREE.CylinderGeometry(0.72, 1, 1, 12));
   const ring = geo(new THREE.TorusGeometry(1, 0.055, 6, 32));
@@ -146,14 +149,12 @@ export function createAdventureWorld(
     return m;
   }
   const m = {
-    ground: mat(options.dark ? "#7a9172" : "#bacf9c", {
-      map: texture("grass"),
-    }),
-    stone: mat("#a8ab94"),
-    stoneLight: mat("#d6d5bc"),
-    stoneDark: mat("#727f6a"),
-    wood: mat("#b6a184", { map: texture("wood") }),
-    bark: mat("#807257"),
+    ground: surfaces.get("grass","#92ad6c"),
+    stone: surfaces.get("stone","#a8ab94"),
+    stoneLight: surfaces.get("stone","#d6d5bc"),
+    stoneDark: surfaces.get("stone","#727f6a"),
+    wood: surfaces.get("wood","#b39568"),
+    bark: surfaces.get("bark","#807257"),
     soil: mat("#cfbba0", { map: texture("soil") }),
     leaf: mat("#659765", { side: THREE.DoubleSide }),
     leafLight: mat("#a7c677", { side: THREE.DoubleSide }),
@@ -164,17 +165,14 @@ export function createAdventureWorld(
     gold: mat("#edcd77", { side: THREE.DoubleSide }),
     brass: mat("#c6a861", { metalness: 0.55, roughness: 0.32 }),
     teal: mat("#6baba1", { metalness: 0.2, roughness: 0.32 }),
-    water: mat(options.dark ? "#467b82" : "#74b6b8", {
-      metalness: 0.25,
-      roughness: 0.2,
-    }),
+    water: surfaces.get("water","#67adb5"),
     glass: mat("#d4efdc", {
       transparent: true,
       opacity: 0.16,
       roughness: 0.12,
       depthWrite: false,
     }),
-    fabric: mat("#759374"),
+    fabric: surfaces.get("cloth","#759374"),
     boot: mat("#485d4f"),
     black: mat("#293a36"),
     blue: mat("#7398ac"),
@@ -395,7 +393,7 @@ export function createAdventureWorld(
         r = i === 6 ? 0 : 0.85;
       mesh(
         t,
-        rock,
+        geo(gardenCanopy(1,seed*7+i)),
         greens[(i + seed) % 3],
         [Math.cos(a) * r, 3 + rng() * 0.85, Math.sin(a) * r],
         [1.04 + rng() * 0.3, 0.85, 1.05],
@@ -1176,7 +1174,7 @@ export function createAdventureWorld(
     g.computeVertexNormals();
     return geo(g);
   })();
-  const grassMaterial = mat("#81a465", { side: THREE.DoubleSide });
+  const grassMaterial = surfaces.get("blade","#799a54");
   const grass = new THREE.InstancedMesh(blade, grassMaterial, 1500),
     transform = new THREE.Object3D();
   let grassCount = 0;
@@ -1304,10 +1302,12 @@ export function createAdventureWorld(
   root.name = "My Garden adventure";
   return {
     root,
+    updateSurfaces:surfaces.update,
     canopy,
     collectedRain,
     nightLights,
     hero,
+    outfitMaterial: m.fabric,
     upperBody,
     armRigs,
     legRigs,
@@ -1342,6 +1342,7 @@ export function createAdventureWorld(
     burst,
     transform,
     dispose() {
+      surfaces.dispose();
       geometrySet.forEach((g) => g.dispose());
       materialSet.forEach((m) => m.dispose());
       textures.forEach((t) => t.dispose());

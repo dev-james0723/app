@@ -1,0 +1,302 @@
+[
+  {
+    "id": "terrace",
+    "name": "Sunrise terrace",
+    "zh": "晨光露台",
+    "price": 60,
+    "x": 21,
+    "z": 0,
+    "radius": 6,
+    "grid": 4,
+    "parent": null,
+    "bridge": {
+      "x": 15.5,
+      "z": 0,
+      "halfX": 3.6,
+      "halfZ": 1.25
+    },
+    "entry": {
+      "x": 12.5,
+      "z": 0
+    },
+    "center": {
+      "x": 18,
+      "z": 0
+    }
+  },
+  {
+    "id": "meadow",
+    "name": "Cloud meadow",
+    "zh": "雲間草地",
+    "price": 80,
+    "x": -21,
+    "z": 0,
+    "radius": 6,
+    "grid": 4,
+    "parent": null,
+    "bridge": {
+      "x": -15.5,
+      "z": 0,
+      "halfX": 3.6,
+      "halfZ": 1.25
+    },
+    "entry": {
+      "x": -12.5,
+      "z": 0
+    },
+    "center": {
+      "x": -18,
+      "z": 0
+    }
+  },
+  {
+    "id": "orchard",
+    "name": "Memory orchard",
+    "zh": "回憶果園",
+    "price": 100,
+    "x": 0,
+    "z": -19,
+    "radius": 6,
+    "grid": 4,
+    "parent": null,
+    "bridge": {
+      "x": 0,
+      "z": -13.5,
+      "halfX": 1.25,
+      "halfZ": 3.6
+    },
+    "entry": {
+      "x": 0,
+      "z": -10.5
+    },
+    "center": {
+      "x": 0,
+      "z": -16
+    }
+  },
+  {
+    "id": "retreat",
+    "name": "Quiet retreat",
+    "zh": "靜心小島",
+    "price": 120,
+    "x": 5,
+    "z": 19,
+    "radius": 6,
+    "grid": 4,
+    "parent": null,
+    "bridge": {
+      "x": 5,
+      "z": 13.5,
+      "halfX": 1.25,
+      "halfZ": 3.6
+    },
+    "entry": {
+      "x": 5,
+      "z": 10
+    },
+    "center": {
+      "x": 5,
+      "z": 16
+    }
+  },
+  {
+    "id": "tea-garden",
+    "name": "Tea Garden",
+    "zh": "茶香花園",
+    "price": 180,
+    "x": 41,
+    "z": 0,
+    "radius": 9,
+    "grid": 6,
+    "parent": "terrace",
+    "entry": {
+      "x": 26,
+      "z": 0
+    },
+    "center": {
+      "x": 33,
+      "z": 0
+    },
+    "bridge": {
+      "x": 29.5,
+      "z": 0.0,
+      "halfX": 3.7,
+      "halfZ": 1.25
+    }
+  },
+  {
+    "id": "sunrise-estate",
+    "name": "Sunrise Estate",
+    "zh": "晨曦大島",
+    "price": 520,
+    "x": 69,
+    "z": 0,
+    "radius": 14,
+    "grid": 10,
+    "parent": "tea-garden",
+    "entry": {
+      "x": 49,
+      "z": 0
+    },
+    "center": {
+      "x": 56,
+      "z": 0
+    },
+    "bridge": {
+      "x": 52.5,
+      "z": 0.0,
+      "halfX": 3.7,
+      "halfZ": 1.25
+    }
+  },
+  {
+    "id": "wildwood",
+    "name": "Wildwood",
+    "zh": "野花林地",
+    "price": 180,
+    "x": -41,
+    "z": 0,
+    "radius": 9,
+    "grid": 6,
+    "parent": "meadow",
+    "entry": {
+      "x": -26,
+      "z": 0
+    },
+    "center": {
+      "x": -33,
+      "z": 0
+    },
+    "bridge": {
+      "x": -29.5,
+      "z": 0.0,
+      "halfX": 3.7,
+      "halfZ": 1.25
+    }
+  },
+  {
+    "id": "cloud-estate",
+    "name": "Cloud Estate",
+    "zh": "雲海大島",
+    "price": 520,
+    "x": -69,
+    "z": 0,
+    "radius": 14,
+    "grid": 10,
+    "parent": "wildwood",
+    "entry": {
+      "x": -49,
+      "z": 0
+    },
+    "center": {
+      "x": -56,
+      "z": 0
+    },
+    "bridge": {
+      "x": -52.5,
+      "z": 0.0,
+      "halfX": 3.7,
+      "halfZ": 1.25
+    }
+  },
+  {
+    "id": "pine-grove",
+    "name": "Pine Grove",
+    "zh": "松風小林",
+    "price": 180,
+    "x": 0,
+    "z": -39,
+    "radius": 9,
+    "grid": 6,
+    "parent": "orchard",
+    "entry": {
+      "x": 0,
+      "z": -24
+    },
+    "center": {
+      "x": 0,
+      "z": -31
+    },
+    "bridge": {
+      "x": 0.0,
+      "z": -27.5,
+      "halfX": 1.25,
+      "halfZ": 3.7
+    }
+  },
+  {
+    "id": "forest-estate",
+    "name": "Forest Estate",
+    "zh": "森林大島",
+    "price": 520,
+    "x": 0,
+    "z": -67,
+    "radius": 14,
+    "grid": 10,
+    "parent": "pine-grove",
+    "entry": {
+      "x": 0,
+      "z": -47
+    },
+    "center": {
+      "x": 0,
+      "z": -54
+    },
+    "bridge": {
+      "x": 0.0,
+      "z": -50.5,
+      "halfX": 1.25,
+      "halfZ": 3.7
+    }
+  },
+  {
+    "id": "moon-garden",
+    "name": "Moon Garden",
+    "zh": "月色花園",
+    "price": 180,
+    "x": 5,
+    "z": 39,
+    "radius": 9,
+    "grid": 6,
+    "parent": "retreat",
+    "entry": {
+      "x": 5,
+      "z": 24
+    },
+    "center": {
+      "x": 5,
+      "z": 31
+    },
+    "bridge": {
+      "x": 5.0,
+      "z": 27.5,
+      "halfX": 1.25,
+      "halfZ": 3.7
+    }
+  },
+  {
+    "id": "moon-estate",
+    "name": "Moon Estate",
+    "zh": "月光大島",
+    "price": 520,
+    "x": 5,
+    "z": 67,
+    "radius": 14,
+    "grid": 10,
+    "parent": "moon-garden",
+    "entry": {
+      "x": 5,
+      "z": 47
+    },
+    "center": {
+      "x": 5,
+      "z": 54
+    },
+    "bridge": {
+      "x": 5.0,
+      "z": 50.5,
+      "halfX": 1.25,
+      "halfZ": 3.7
+    }
+  }
+]

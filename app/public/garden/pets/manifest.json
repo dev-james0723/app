@@ -1,0 +1,110 @@
+{
+  "authoring": "Original continuous 3D collectible sculptures with skinned motion. Images are renders of these GLBs.",
+  "pets": [
+    {
+      "id": "mint-bunny",
+      "name": "Mochi",
+      "species": "bunny",
+      "fur": "#efe8dc",
+      "mark": "#c8d2ba",
+      "inner": "#dfa9a4",
+      "accent": "#829982",
+      "file": "mint-bunny.glb",
+      "bytes": 909180,
+      "sha256": "efed9a3dd5b39f3aa6327a90ed2e52c08313fb9f1a0ddbc105a75b841342aeff",
+      "meshes": 14,
+      "materials": 11,
+      "triangles": 22576,
+      "animations": [
+        "idle",
+        "walk"
+      ],
+      "productionAsset": true,
+      "artRevision": 3
+    },
+    {
+      "id": "cream-cat",
+      "name": "Biscuit",
+      "species": "cat",
+      "fur": "#f7e9d5",
+      "mark": "#d6a365",
+      "inner": "#d99789",
+      "accent": "#bd9170",
+      "file": "cream-cat.glb",
+      "bytes": 947396,
+      "sha256": "78841208ceed470af3a0b1778a8a06d4c06fd36752ca99eb6309a786505d7950",
+      "meshes": 11,
+      "materials": 8,
+      "triangles": 23648,
+      "animations": [
+        "idle",
+        "walk"
+      ],
+      "productionAsset": true,
+      "artRevision": 3
+    },
+    {
+      "id": "honey-shiba",
+      "name": "Miso",
+      "species": "shiba",
+      "fur": "#c78c48",
+      "mark": "#f5e5ca",
+      "inner": "#b97858",
+      "accent": "#718776",
+      "file": "honey-shiba.glb",
+      "bytes": 969552,
+      "sha256": "183f328b0e494e0b43fe277964792daa3390edb7603f9d90375e45d705deac18",
+      "meshes": 13,
+      "materials": 10,
+      "triangles": 23640,
+      "animations": [
+        "idle",
+        "walk"
+      ],
+      "productionAsset": true,
+      "artRevision": 3
+    },
+    {
+      "id": "pond-capybara",
+      "name": "Pebble",
+      "species": "capybara",
+      "fur": "#a6896c",
+      "mark": "#c1a387",
+      "inner": "#896950",
+      "accent": "#829454",
+      "file": "pond-capybara.glb",
+      "bytes": 975564,
+      "sha256": "41daae046eb8441507cf4f7ebb78ec5672c0fa7b42cb2ed6f5f94b6825566002",
+      "meshes": 11,
+      "materials": 8,
+      "triangles": 25412,
+      "animations": [
+        "idle",
+        "walk"
+      ],
+      "productionAsset": true,
+      "artRevision": 3
+    },
+    {
+      "id": "cloud-fox",
+      "name": "Nimbus",
+      "species": "fox",
+      "fur": "#c1cbd0",
+      "mark": "#f6efdf",
+      "inner": "#c8a5aa",
+      "accent": "#819bab",
+      "file": "cloud-fox.glb",
+      "bytes": 993868,
+      "sha256": "c0c8be99888e4492450f204e2559399f9d1bf63db0b1c958ce34811f6f70eff8",
+      "meshes": 11,
+      "materials": 8,
+      "triangles": 24000,
+      "animations": [
+        "idle",
+        "walk"
+      ],
+      "productionAsset": true,
+      "artRevision": 3
+    }
+  ]
+}

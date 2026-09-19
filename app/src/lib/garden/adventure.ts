@@ -1,3 +1,6 @@
+import { standFromIslandSeat } from "./island-seating";
+import { allIslandItems, itemWorldPose } from "./island-layout";
+import { gardenPlots, gardenLandContains, gardenLandObstacles, projectGardenLand, type GardenLand } from "./neighborhood";
 import { daySeed, distance, gardenDay, seededRandom, type Point } from "./game";
 import { pushOutside, obstacleBlocksSegment, type GardenObstacle } from "./adventure-collision";
 import { GARDEN_SWING, createSwing, advanceSwing, type GardenSwingState } from "./swing";
@@ -80,6 +83,8 @@ export type AdventureTarget = {
   point: Point;
 };
 export type AdventureState = {
+  land?: GardenLand;
+  rest?: {id:string;stand:Point;height:number};
   day: string;
   phase: AdventurePhase;
   elapsed: number;
@@ -303,10 +308,11 @@ function emit(
   state.revision++;
 }
 
-export function boundAdventure(point: Point): Point {
+export function boundAdventure(point: Point, land?: GardenLand): Point {
   let x = point.x,
     z = point.z;
-  const edge = Math.hypot(x / ADVENTURE.radiusX, z / ADVENTURE.radiusZ);
+  if (land?.plots.length) ({ x, z } = projectGardenLand({ x, z }, land.plots));
+  const edge = land?.plots.length ? 1 : Math.hypot(x / ADVENTURE.radiusX, z / ADVENTURE.radiusZ);
   if (edge > 1) {
     x /= edge;
     z /= edge;
@@ -315,7 +321,7 @@ export function boundAdventure(point: Point): Point {
   // rather than letting a later collider push the feet back into an earlier one.
   for (let pass = 0; pass < 8; pass++) {
     let changed = false;
-    for (const obstacle of SOLID_OBSTACLES) {
+    for (const obstacle of [...SOLID_OBSTACLES, ...gardenLandObstacles(land)]) {
       const next = pushOutside({ x, z }, obstacle, ADVENTURE.playerRadius);
       changed ||= Math.abs(next.x - x) + Math.abs(next.z - z) > 1e-8;
       x = next.x; z = next.z;
@@ -326,11 +332,11 @@ export function boundAdventure(point: Point): Point {
 }
 
 /** Substeps prevent dashes or a long frame from crossing a thin solid prop. */
-export function moveAdventure(from: Point, to: Point): Point {
+export function moveAdventure(from: Point, to: Point, land?: GardenLand): Point {
   const dx = to.x - from.x, dz = to.z - from.z;
   const count = Math.max(1, Math.ceil(Math.hypot(dx, dz) / (ADVENTURE.playerRadius * 0.5)));
-  let next = boundAdventure(from);
-  for (let i = 0; i < count; i++) next = boundAdventure({ x: next.x + dx / count, z: next.z + dz / count });
+  let next = boundAdventure(from, land);
+  for (let i = 0; i < count; i++) next = boundAdventure({ x: next.x + dx / count, z: next.z + dz / count }, land);
   return next;
 }
 
@@ -596,6 +602,10 @@ export function stepAdventure(
   if (state.weather === "rain")
     state.rainReserve = Math.min(1, state.rainReserve + dt / 20);
   const player = state.player;
+  if(state.rest){const seat=state.land&&allIslandItems(state.land).find(i=>i.id===state.rest?.id),pose=seat&&itemWorldPose(seat);
+    if(Math.hypot(input.x,input.z)>.06||input.interact||state.target||!pose||Math.hypot(pose.x-player.x,pose.z-player.z)>.1)standFromIslandSeat(state);
+    else{const gap=distance(state.buddy,state.rest.stand);if(gap>.25){const rate=Math.min(1,dt*3);Object.assign(state.buddy,moveAdventure(state.buddy,{x:state.buddy.x+(state.rest.stand.x-state.buddy.x)*rate,z:state.buddy.z+(state.rest.stand.z-state.buddy.z)*rate},state.land));}player.vx=player.vz=0;return;}
+  }
   const seated = ["riding", "stopping", "dismounting"].includes(state.swing.mode);
   if (advanceSwing(state.swing, dt, input.z)) {
     Object.assign(player, { x: GARDEN_SWING.x, z: GARDEN_SWING.entryZ, facing: 0, vx: 0, vz: 0 });
@@ -670,7 +680,7 @@ export function stepAdventure(
   const moved = moveAdventure(player, {
     x: player.x + player.vx * dt,
     z: player.z + player.vz * dt,
-  });
+  }, state.land);
   player.x = moved.x;
   player.z = moved.z;
   if (moving) player.facing = Math.atan2(dx, dz);
@@ -689,7 +699,7 @@ export function stepAdventure(
     const next = moveAdventure(state.buddy, {
       x: state.buddy.x + (player.x - state.buddy.x) * rate,
       z: state.buddy.z + (player.z - state.buddy.z) * rate,
-    });
+    }, state.land);
     state.buddy.x = next.x;
     state.buddy.z = next.z;
   }
@@ -755,9 +765,11 @@ export function navigateAdventure(
   if (["riding", "stopping", "dismounting"].includes(state.swing.mode)) return;
   if (state.swing.mode === "boarding" && distance(destination, GARDEN_SWING) > 0.1)
     state.swing.mode = "idle";
-  const end = boundAdventure(destination),
+  const obstacles: GardenObstacle[] = [...SOLID_OBSTACLES, ...gardenLandObstacles(state.land)];
+  const end = boundAdventure(destination, state.land),
     nodes = [{ x: state.player.x, z: state.player.z }, end];
-  for (const obstacle of SOLID_OBSTACLES) {
+  for (const plot of gardenPlots.filter(p => state.land?.plots.includes(p.id))) nodes.push(plot.entry, plot.center, { x: plot.x, z: plot.z });
+  for (const obstacle of obstacles) {
     if (obstacle.radius === undefined) {
       const margin = ADVENTURE.playerRadius + 0.14;
       for (const x of [-1, 1]) for (const z of [-1, 1])
@@ -771,12 +783,19 @@ export function navigateAdventure(
         x: obstacle.x + Math.cos(a) * r,
         z: obstacle.z + Math.sin(a) * r,
       };
-      if (Math.hypot(p.x / ADVENTURE.radiusX, p.z / ADVENTURE.radiusZ) < 0.99)
+      if (gardenLandContains(p, state.land?.plots ?? []))
         nodes.push(p);
     }
   }
+  // Points inside another expanded footprint cannot belong to a valid route.
+  for (let i=nodes.length-1;i>=2;i--) if(obstacles.some(o=>obstacleBlocksSegment(nodes[i],nodes[i],o,ADVENTURE.playerRadius-.005))) nodes.splice(i,1);
   function clear(a: Point, b: Point) {
-    return SOLID_OBSTACLES.every((o) => !obstacleBlocksSegment(a, b, o, ADVENTURE.playerRadius - 0.005));
+    if(obstacles.some(o=>obstacleBlocksSegment(a,b,o,ADVENTURE.playerRadius-.005))) return false;
+    if (state.land?.plots.length) {
+      const steps = Math.ceil(distance(a, b) / 0.35);
+      for (let i = 0; i <= steps; i++) if (!gardenLandContains({ x: a.x + (b.x-a.x)*i/Math.max(1,steps), z: a.z + (b.z-a.z)*i/Math.max(1,steps) }, state.land.plots)) return false;
+    }
+    return true;
   }
   const costs = nodes.map(() => Infinity),
     previous = nodes.map(() => -1),
@@ -785,7 +804,7 @@ export function navigateAdventure(
   for (let step = 0; step < nodes.length; step++) {
     let current = -1;
     for (let i = 0; i < nodes.length; i++)
-      if (!visited.has(i) && (current === -1 || costs[i] < costs[current]))
+      if (!visited.has(i) && (current === -1 || costs[i] + distance(nodes[i],end) < costs[current] + distance(nodes[current],end)))
         current = i;
     if (current < 0 || !Number.isFinite(costs[current]) || current === 1) break;
     visited.add(current);
@@ -805,7 +824,7 @@ export function navigateAdventure(
       route.unshift(nodes[index]);
       index = previous[index];
     }
-  state.target = end;
+  state.target = route.length ? end : null;
   state.waypoints = route;
   state.action = null;
   state.revision++;

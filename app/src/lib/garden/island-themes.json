@@ -1,0 +1,806 @@
+[
+  {
+    "id": "meadow",
+    "name": "Morning meadow",
+    "zh": "晨光草原",
+    "fees": [
+      0,
+      0,
+      0
+    ],
+    "ground": "#99b77a",
+    "path": "#d8cda8",
+    "layouts": [
+      [
+        {
+          "kind": "oak",
+          "x": -2.5,
+          "z": -2.5,
+          "angle": 0
+        },
+        {
+          "kind": "bench",
+          "x": 2.4,
+          "z": -2.4,
+          "angle": 0
+        },
+        {
+          "kind": "feeder-1",
+          "x": -2.4,
+          "z": 2.3,
+          "angle": 0
+        },
+        {
+          "kind": "pot-1",
+          "x": 2.3,
+          "z": 2.4,
+          "angle": 180
+        }
+      ],
+      [
+        {
+          "kind": "oak",
+          "x": -4,
+          "z": -3.6,
+          "angle": 0
+        },
+        {
+          "kind": "bench",
+          "x": 3.9,
+          "z": -4,
+          "angle": 0
+        },
+        {
+          "kind": "feeder-1",
+          "x": -4,
+          "z": 2,
+          "angle": 0
+        },
+        {
+          "kind": "pot-1",
+          "x": 2.5,
+          "z": 3.6,
+          "angle": 180
+        },
+        {
+          "kind": "oak",
+          "x": -5.5,
+          "z": -1.9,
+          "angle": 0
+        },
+        {
+          "kind": "flowerbed",
+          "x": 5.4,
+          "z": 2.1,
+          "angle": 0
+        }
+      ],
+      [
+        {
+          "kind": "oak",
+          "x": -7,
+          "z": -5,
+          "angle": 0
+        },
+        {
+          "kind": "bench",
+          "x": -3.6,
+          "z": -6.5,
+          "angle": 0
+        },
+        {
+          "kind": "feeder-1",
+          "x": -8,
+          "z": 2,
+          "angle": 0
+        },
+        {
+          "kind": "pot-1",
+          "x": -4,
+          "z": 3,
+          "angle": 180
+        },
+        {
+          "kind": "oak",
+          "x": 4,
+          "z": -7,
+          "angle": 0
+        },
+        {
+          "kind": "flowerbed",
+          "x": 8,
+          "z": -3,
+          "angle": 0
+        },
+        {
+          "kind": "table-1",
+          "x": 6,
+          "z": 5,
+          "angle": 0
+        },
+        {
+          "kind": "chair-1",
+          "x": 2.7,
+          "z": 7,
+          "angle": 0
+        },
+        {
+          "kind": "pot-3",
+          "x": -6,
+          "z": 7,
+          "angle": 0
+        }
+      ]
+    ]
+  },
+  {
+    "id": "woodland",
+    "name": "Forest clearing",
+    "zh": "森林空地",
+    "fees": [
+      40,
+      60,
+      100
+    ],
+    "ground": "#739278",
+    "path": "#b9a486",
+    "layouts": [
+      [
+        {
+          "kind": "pine-1",
+          "x": -2.5,
+          "z": -2.5,
+          "angle": 0
+        },
+        {
+          "kind": "bench",
+          "x": 2.4,
+          "z": -2.4,
+          "angle": 0
+        },
+        {
+          "kind": "mushroom-1",
+          "x": -2.4,
+          "z": 2.3,
+          "angle": 0
+        },
+        {
+          "kind": "rock-1",
+          "x": 2.3,
+          "z": 2.4,
+          "angle": 180
+        }
+      ],
+      [
+        {
+          "kind": "pine-1",
+          "x": -4,
+          "z": -3.6,
+          "angle": 0
+        },
+        {
+          "kind": "bench",
+          "x": 3.9,
+          "z": -4,
+          "angle": 0
+        },
+        {
+          "kind": "mushroom-1",
+          "x": -4,
+          "z": 2,
+          "angle": 0
+        },
+        {
+          "kind": "rock-1",
+          "x": 2.5,
+          "z": 3.6,
+          "angle": 180
+        },
+        {
+          "kind": "pine-3",
+          "x": -5.5,
+          "z": -1.9,
+          "angle": 0
+        },
+        {
+          "kind": "feeder-1",
+          "x": 5.4,
+          "z": 2.1,
+          "angle": 0
+        }
+      ],
+      [
+        {
+          "kind": "pine-1",
+          "x": -7,
+          "z": -5,
+          "angle": 0
+        },
+        {
+          "kind": "bench",
+          "x": -3.6,
+          "z": -6.5,
+          "angle": 0
+        },
+        {
+          "kind": "mushroom-1",
+          "x": -8,
+          "z": 2,
+          "angle": 0
+        },
+        {
+          "kind": "rock-1",
+          "x": -4,
+          "z": 3,
+          "angle": 180
+        },
+        {
+          "kind": "pine-3",
+          "x": 4,
+          "z": -7,
+          "angle": 0
+        },
+        {
+          "kind": "feeder-1",
+          "x": 8,
+          "z": -3,
+          "angle": 0
+        },
+        {
+          "kind": "oak",
+          "x": 6,
+          "z": 5,
+          "angle": 0
+        },
+        {
+          "kind": "mushroom-3",
+          "x": 2.7,
+          "z": 7,
+          "angle": 0
+        },
+        {
+          "kind": "pot-3",
+          "x": -6,
+          "z": 7,
+          "angle": 0
+        }
+      ]
+    ]
+  },
+  {
+    "id": "cottage",
+    "name": "Cottage garden",
+    "zh": "英式花庭",
+    "fees": [
+      60,
+      90,
+      140
+    ],
+    "ground": "#98ad81",
+    "path": "#e4d8bf",
+    "layouts": [
+      [
+        {
+          "kind": "rose-arch",
+          "x": -2.5,
+          "z": -2.5,
+          "angle": 0
+        },
+        {
+          "kind": "chair-2",
+          "x": 2.4,
+          "z": -2.4,
+          "angle": 0
+        },
+        {
+          "kind": "pot-1",
+          "x": -2.4,
+          "z": 2.3,
+          "angle": 0
+        },
+        {
+          "kind": "table-1",
+          "x": 2.3,
+          "z": 2.4,
+          "angle": 180
+        }
+      ],
+      [
+        {
+          "kind": "rose-arch",
+          "x": -4,
+          "z": -3.6,
+          "angle": 0
+        },
+        {
+          "kind": "chair-2",
+          "x": 3.9,
+          "z": -4,
+          "angle": 0
+        },
+        {
+          "kind": "pot-1",
+          "x": -4,
+          "z": 2,
+          "angle": 0
+        },
+        {
+          "kind": "table-1",
+          "x": 2.5,
+          "z": 3.6,
+          "angle": 180
+        },
+        {
+          "kind": "flowerbed",
+          "x": -5.5,
+          "z": -1.9,
+          "angle": 0
+        },
+        {
+          "kind": "chair-3",
+          "x": 5.4,
+          "z": 2.1,
+          "angle": 0
+        }
+      ],
+      [
+        {
+          "kind": "rose-arch",
+          "x": -7,
+          "z": -5,
+          "angle": 0
+        },
+        {
+          "kind": "chair-2",
+          "x": -3.6,
+          "z": -6.5,
+          "angle": 0
+        },
+        {
+          "kind": "pot-1",
+          "x": -8,
+          "z": 2,
+          "angle": 0
+        },
+        {
+          "kind": "table-1",
+          "x": -4,
+          "z": 3,
+          "angle": 180
+        },
+        {
+          "kind": "flowerbed",
+          "x": 4,
+          "z": -7,
+          "angle": 0
+        },
+        {
+          "kind": "chair-3",
+          "x": 8,
+          "z": -3,
+          "angle": 0
+        },
+        {
+          "kind": "rose-arch",
+          "x": 6,
+          "z": 5,
+          "angle": 0
+        },
+        {
+          "kind": "sofa-2",
+          "x": 2.7,
+          "z": 7,
+          "angle": 0
+        },
+        {
+          "kind": "pot-3",
+          "x": -6,
+          "z": 7,
+          "angle": 0
+        }
+      ]
+    ]
+  },
+  {
+    "id": "sakura",
+    "name": "Sakura tea garden",
+    "zh": "櫻花茶庭",
+    "fees": [
+      80,
+      120,
+      180
+    ],
+    "ground": "#8da883",
+    "path": "#d8d0b8",
+    "layouts": [
+      [
+        {
+          "kind": "torii",
+          "x": -2.5,
+          "z": -2.5,
+          "angle": 0
+        },
+        {
+          "kind": "sakura-tree",
+          "x": 2.4,
+          "z": -2.4,
+          "angle": 0
+        },
+        {
+          "kind": "stone-lantern",
+          "x": -2.4,
+          "z": 2.3,
+          "angle": 0
+        },
+        {
+          "kind": "tea-bench",
+          "x": 2.3,
+          "z": 2.4,
+          "angle": 180
+        }
+      ],
+      [
+        {
+          "kind": "torii",
+          "x": -4,
+          "z": -3.6,
+          "angle": 0
+        },
+        {
+          "kind": "sakura-tree",
+          "x": 3.9,
+          "z": -4,
+          "angle": 0
+        },
+        {
+          "kind": "stone-lantern",
+          "x": -4,
+          "z": 2,
+          "angle": 0
+        },
+        {
+          "kind": "tea-bench",
+          "x": 2.5,
+          "z": 3.6,
+          "angle": 180
+        },
+        {
+          "kind": "bamboo",
+          "x": -5.5,
+          "z": -1.9,
+          "angle": 0
+        },
+        {
+          "kind": "rock-3",
+          "x": 5.4,
+          "z": 2.1,
+          "angle": 0
+        }
+      ],
+      [
+        {
+          "kind": "torii",
+          "x": -7,
+          "z": -5,
+          "angle": 0
+        },
+        {
+          "kind": "sakura-tree",
+          "x": -3.6,
+          "z": -6.5,
+          "angle": 0
+        },
+        {
+          "kind": "stone-lantern",
+          "x": -8,
+          "z": 2,
+          "angle": 0
+        },
+        {
+          "kind": "tea-bench",
+          "x": -4,
+          "z": 3,
+          "angle": 180
+        },
+        {
+          "kind": "bamboo",
+          "x": 4,
+          "z": -7,
+          "angle": 0
+        },
+        {
+          "kind": "rock-3",
+          "x": 8,
+          "z": -3,
+          "angle": 0
+        },
+        {
+          "kind": "gazebo-1",
+          "x": 6,
+          "z": 5,
+          "angle": 0
+        },
+        {
+          "kind": "sakura-tree",
+          "x": 2.7,
+          "z": 7,
+          "angle": 0
+        },
+        {
+          "kind": "bamboo-water",
+          "x": -6,
+          "z": 7,
+          "angle": 0
+        }
+      ]
+    ]
+  },
+  {
+    "id": "mediterranean",
+    "name": "Mediterranean court",
+    "zh": "地中海庭院",
+    "fees": [
+      100,
+      150,
+      220
+    ],
+    "ground": "#c5bb94",
+    "path": "#eadcc6",
+    "layouts": [
+      [
+        {
+          "kind": "olive",
+          "x": -2.5,
+          "z": -2.5,
+          "angle": 0
+        },
+        {
+          "kind": "fountain-1",
+          "x": 2.4,
+          "z": -2.4,
+          "angle": 0
+        },
+        {
+          "kind": "lemon",
+          "x": -2.4,
+          "z": 2.3,
+          "angle": 0
+        },
+        {
+          "kind": "chair-2",
+          "x": 2.3,
+          "z": 2.4,
+          "angle": 180
+        }
+      ],
+      [
+        {
+          "kind": "olive",
+          "x": -4,
+          "z": -3.6,
+          "angle": 0
+        },
+        {
+          "kind": "fountain-1",
+          "x": 3.9,
+          "z": -4,
+          "angle": 0
+        },
+        {
+          "kind": "lemon",
+          "x": -4,
+          "z": 2,
+          "angle": 0
+        },
+        {
+          "kind": "chair-2",
+          "x": 2.5,
+          "z": 3.6,
+          "angle": 180
+        },
+        {
+          "kind": "table-3",
+          "x": -5.5,
+          "z": -1.9,
+          "angle": 0
+        },
+        {
+          "kind": "pot-2",
+          "x": 5.4,
+          "z": 2.1,
+          "angle": 0
+        }
+      ],
+      [
+        {
+          "kind": "olive",
+          "x": -7,
+          "z": -5,
+          "angle": 0
+        },
+        {
+          "kind": "fountain-1",
+          "x": -3.6,
+          "z": -6.5,
+          "angle": 0
+        },
+        {
+          "kind": "lemon",
+          "x": -8,
+          "z": 2,
+          "angle": 0
+        },
+        {
+          "kind": "chair-2",
+          "x": -4,
+          "z": 3,
+          "angle": 180
+        },
+        {
+          "kind": "table-3",
+          "x": 4,
+          "z": -7,
+          "angle": 0
+        },
+        {
+          "kind": "pot-2",
+          "x": 8,
+          "z": -3,
+          "angle": 0
+        },
+        {
+          "kind": "gazebo-2",
+          "x": 6,
+          "z": 5,
+          "angle": 0
+        },
+        {
+          "kind": "sofa-3",
+          "x": 2.7,
+          "z": 7,
+          "angle": 0
+        },
+        {
+          "kind": "lemon",
+          "x": -6,
+          "z": 7,
+          "angle": 0
+        }
+      ]
+    ]
+  },
+  {
+    "id": "moon",
+    "name": "Moonlit wetland",
+    "zh": "月光濕地",
+    "fees": [
+      120,
+      180,
+      260
+    ],
+    "ground": "#89a6a0",
+    "path": "#c2d3cb",
+    "layouts": [
+      [
+        {
+          "kind": "willow",
+          "x": -2.5,
+          "z": -2.5,
+          "angle": 0
+        },
+        {
+          "kind": "telescope-1",
+          "x": 2.4,
+          "z": -2.4,
+          "angle": 0
+        },
+        {
+          "kind": "stone-lantern",
+          "x": -2.4,
+          "z": 2.3,
+          "angle": 0
+        },
+        {
+          "kind": "water-lily",
+          "x": 2.3,
+          "z": 2.4,
+          "angle": 180
+        }
+      ],
+      [
+        {
+          "kind": "willow",
+          "x": -4,
+          "z": -3.6,
+          "angle": 0
+        },
+        {
+          "kind": "telescope-1",
+          "x": 3.9,
+          "z": -4,
+          "angle": 0
+        },
+        {
+          "kind": "stone-lantern",
+          "x": -4,
+          "z": 2,
+          "angle": 0
+        },
+        {
+          "kind": "water-lily",
+          "x": 2.5,
+          "z": 3.6,
+          "angle": 180
+        },
+        {
+          "kind": "bench",
+          "x": -5.5,
+          "z": -1.9,
+          "angle": 0
+        },
+        {
+          "kind": "rock-3",
+          "x": 5.4,
+          "z": 2.1,
+          "angle": 0
+        }
+      ],
+      [
+        {
+          "kind": "willow",
+          "x": -7,
+          "z": -5,
+          "angle": 0
+        },
+        {
+          "kind": "telescope-1",
+          "x": -3.6,
+          "z": -6.5,
+          "angle": 0
+        },
+        {
+          "kind": "stone-lantern",
+          "x": -8,
+          "z": 2,
+          "angle": 0
+        },
+        {
+          "kind": "water-lily",
+          "x": -4,
+          "z": 3,
+          "angle": 180
+        },
+        {
+          "kind": "bench",
+          "x": 4,
+          "z": -7,
+          "angle": 0
+        },
+        {
+          "kind": "rock-3",
+          "x": 8,
+          "z": -3,
+          "angle": 0
+        },
+        {
+          "kind": "willow",
+          "x": 6,
+          "z": 5,
+          "angle": 0
+        },
+        {
+          "kind": "fountain-3",
+          "x": 2.7,
+          "z": 7,
+          "angle": 0
+        },
+        {
+          "kind": "telescope-3",
+          "x": -6,
+          "z": 7,
+          "angle": 0
+        }
+      ]
+    ]
+  }
+]

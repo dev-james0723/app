@@ -107,6 +107,10 @@ const nextConfig: NextConfig = {
   },
   /** Large payloads (e.g. knowledge-base uploads) exceed the default 1 MB and can crash dev with uncaughtException. */
   experimental: {
+    // The custom cache policy disables Next's automatic build worker. Keep
+    // compilation isolated so large route bundles do not accumulate in one heap.
+    webpackBuildWorker: true,
+    webpackMemoryOptimizations: true,
     serverActions: {
       bodySizeLimit: "25mb",
       ...(process.env.NODE_ENV === "development"

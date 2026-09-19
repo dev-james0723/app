@@ -2,6 +2,7 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/client";
 import { neighborhoodSchema, shareChoiceSchema, visitSchema, type GardenNeighborhood, type GardenVisit } from "@/lib/garden/neighborhood";
 
+export class GardenCommandError extends Error { constructor(message: string, readonly definitive: boolean) { super(message); } }
 async function clientFor(userId: string) {
   const client = createClient();
   const { data, error } = await client.auth.getUser();
@@ -11,8 +12,8 @@ async function clientFor(userId: string) {
 async function rpc(userId: string, name: "garden_neighborhood" | "garden_visit", input: Record<string, unknown>) {
   const client = await clientFor(userId);
   const { data, error } = await client.rpc(name, input);
-  if (error) throw new Error(error.code === "PGRST202" || error.code === "42883" ? "The Garden neighbourhood is not available yet." : error.message);
-  if (data && typeof data === "object" && "error" in data) throw new Error(String(data.error));
+  if (error) throw new GardenCommandError(error.code === "PGRST202" || error.code === "42883" ? "The Garden neighbourhood is not available yet." : error.message, !!error.code && error.code !== "PGRST000");
+  if (data && typeof data === "object" && "error" in data) throw new GardenCommandError(String(data.error), true);
   return data;
 }
 export const gardenNeighborhoodRepository = {

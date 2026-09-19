@@ -1,3 +1,5 @@
+export const GARDEN_CAMERA_RANGE = { min: 7, max: 48 } as const;
+import { findGardenPreset, type GardenPresetChoice } from "./preset-pets";
 export const GARDEN_PRESENTATION_EVENT = "mblos:garden-presentation-changed";
 export type GardenTimeMode = "account" | "dawn" | "day" | "dusk" | "night";
 export type GardenWeather = "clear" | "cloudy" | "rain" | "mist";
@@ -8,7 +10,7 @@ export type GardenPresentation = {
   buddyVisible: boolean;
   highContrast: boolean;
   hand: "left" | "right";
-  pet: "account" | "xiaoba" | "doge" | `custom:${string}`;
+  pet: "account" | "xiaoba" | "doge" | `custom:${string}` | GardenPresetChoice;
   time: GardenTimeMode;
   weather: "dynamic" | GardenWeather;
 };
@@ -36,6 +38,7 @@ export function normalizeGardenPresentation(raw: unknown): GardenPresentation {
   ] as const)
     if (typeof p[k] === "boolean") result[k] = p[k];
   if (p.hand === "right") result.hand = "right";
+  if (findGardenPreset(p.pet)) result.pet = p.pet as GardenPresentation["pet"];
   if (p.pet === "xiaoba" || p.pet === "doge") result.pet = p.pet;
   if (typeof p.pet === "string" && /^custom:[0-9a-f-]{36}$/i.test(p.pet))
     result.pet = p.pet as GardenPresentation["pet"];

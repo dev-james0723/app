@@ -1,0 +1,32 @@
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright-core';
+import { writeFile } from 'node:fs/promises';
+const browser = await chromium.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true });
+const checks = [];
+try {
+ const page = await browser.newPage({ viewport: { width: 1440, height: 1100 } });
+ const errors = []; page.on('pageerror', e => errors.push(e.message));
+ await page.goto(new URL('../docs/garden-research/neighborhood/plan.html', `file://${process.cwd()}/`).href);
+ assert.equal(await page.locator('article h2').count(), 15);
+ assert.equal(await page.locator('#weeks').innerText(), '約 21 週儲到四座島');
+ await page.getByRole('button', { name: '第 10–20 年', exact: true }).click();
+ assert((await page.locator('#phase-copy').innerText()).includes('離線閱讀'));
+ await page.locator('#steps').fill('1'); await page.locator('#trips').fill('2');
+ assert.equal(await page.locator('#weeks').innerText(), '約 48 週儲到四座島');
+ await page.locator('#steps').fill('0'); await page.locator('#trips').fill('0');
+ assert.equal(await page.locator('#weeks').innerText(), '先調整儲蓄或購物的節奏');
+ await page.locator('#steps').fill('3'); await page.locator('#trips').fill('2');
+ await page.getByRole('button', { name: '第一個月', exact: true }).click();
+ assert(await page.locator('.picture img').evaluate(el => el.complete && el.naturalWidth > 0));
+ await page.evaluate(() => scrollTo(0, 0));
+ await page.screenshot({ path: '../artifacts/garden-neighborhood/plan-desktop.png' });
+ checks.push('15 complete sections, valid image, interactive horizons and economic edge cases');
+ await page.setViewportSize({ width: 390, height: 844 });
+ await page.evaluate(() => scrollTo(0, 0));
+ assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+ await page.screenshot({ path: '../artifacts/garden-neighborhood/plan-phone.png' });
+ assert.deepEqual(errors, []);
+ checks.push('390px layout fits and no JavaScript errors');
+ await writeFile('../artifacts/garden-neighborhood/plan-checks.json', JSON.stringify({ state: 'local standalone document', passed: true, checks }, null, 2));
+ console.log('PASS interactive plan on desktop and phone');
+} finally { await browser.close(); }

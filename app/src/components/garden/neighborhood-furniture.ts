@@ -1,0 +1,35 @@
+import * as THREE from "three";
+import type { gardenCatalog } from "@/lib/garden/neighborhood";
+type Item = (typeof gardenCatalog)[number];
+type Kit = Record<"wood"|"dark"|"leaf"|"flower"|"stone"|"water"|"light", THREE.Material>;
+type Build = {
+ box: (p:THREE.Object3D,m:THREE.Material,x:number,y:number,z:number,w:number,h:number,d:number)=>THREE.Mesh;
+ ball: (p:THREE.Object3D,m:THREE.Material,x:number,y:number,z:number,r:number)=>THREE.Mesh;
+ mesh: (g:THREE.BufferGeometry,m:THREE.Material,p:THREE.Object3D,x:number,y:number,z:number)=>THREE.Mesh;
+};
+/** Shared low-poly kit: each family has its own silhouette and three authored constructions. */
+export function buildNeighborhoodFurniture(g:THREE.Group,item:Item,kit:Kit,{box,ball,mesh}:Build,tint:THREE.Material) {
+ const v=item.variant, kind=item.model;
+ const slab=(x:number,y:number,z:number,w:number,h:number,d:number,m=tint)=>box(g,m,x,y,z,w,h,d);
+ const orb=(x:number,y:number,z:number,r:number,m=tint)=>ball(g,m,x,y,z,r);
+ const cylinder=(x:number,y:number,z:number,top:number,bottom:number,h:number,m=tint,n=12)=>mesh(new THREE.CylinderGeometry(top,bottom,h,n),m,g,x,y,z);
+ const legs=(w=.45,d=.35,h=.5)=>{for(const x of [-w,w])for(const z of [-d,d])slab(x,h/2,z,.09,h,.09,kit.dark);};
+ if(kind==="chair") {legs(.3,.26);slab(0,.53,0,.78,.14,.7);if(v===2){const back=mesh(new THREE.TorusGeometry(.33,.065,6,16,Math.PI),tint,g,0,.85,-.28);back.rotation.z=0;}else slab(0,.9,-.29,.74,.6,v===1?.18:.08);if(v===1){slab(0,.64,0,.62,.13,.55,kit.flower);for(const x of [-.4,.4])slab(x,.8,0,.1,.1,.7);}}
+ if(kind==="table") {const w=v===2?2.6:1.2; if(v===0)cylinder(0,.79,0,.65,.65,.12);else slab(0,.79,0,w,.12,1.15);legs(w/2-.16,.4,.73);cylinder(0,.93,0,.09,.07,.16,kit.stone);orb(0,1.09,0,.12,kit.flower);}
+ if(kind==="stool") {cylinder(0,.47,0,v===2?.55:.43,.38,.18);for(let i=0;i<(v===0?3:4);i++){const a=i*Math.PI*2/(v===0?3:4);slab(Math.cos(a)*.28,.2,Math.sin(a)*.28,.1,.4,.1,kit.dark);}if(v===1)orb(0,.52,0,.43,kit.flower);if(v===2)for(let i=-2;i<=2;i++)slab(i*.16,.58,0,.035,.02,.7,kit.wood);}
+ if(kind==="sofa") {legs(1,.38,.3);slab(0,.43,0,2.6,.32,1.05);slab(0,.8,-.43,2.6,.5,.18);slab(-1.2,.75,0,.2,.45,1.05);if(v!==2)slab(1.2,.75,0,.2,.45,1.05);for(let i=0;i<(v===0?1:2);i++)slab(v===0?0:(i-.5)*1.05,.64,.02,v===0?2.1:.95,.13,.83,kit.flower);if(v===2)orb(-.9,.92,-.15,.25,kit.light);}
+ if(kind==="shelf") {for(const x of [-.5,.5])slab(x,.9,0,.08,1.8,.5);for(let r=0;r<3;r++){slab(0,.25+r*.58,0,1.1,.09,.55);if(v===0)for(let i=0;i<5;i++)slab((i-2)*.16,.48+r*.58,0,.11,.3+(i%2)*.08,.26,i%2?kit.leaf:kit.flower);if(v===1){cylinder(0,.39+r*.58,0,.17,.13,.2,kit.stone);orb(0,.6+r*.58,0,.24,kit.leaf);}if(v===2)orb((r%2-.5)*.5,.5+r*.58,0,.16,kit.light);}if(v===2)slab(0,.9,-.25,1.1,1.8,.06,kit.wood);}
+ if(kind==="fountain") {cylinder(0,.12,0,.65,.6,.24,kit.stone);cylinder(0,.25,0,.57,.57,.025,kit.water);if(v===0){cylinder(0,.7,0,.1,.16,1,kit.stone);cylinder(0,1.1,0,.37,.22,.15,kit.stone);cylinder(0,.7,0,.035,.035,.8,kit.water);}if(v===1){slab(0,.65,-.35,.9,1,.3,kit.stone);slab(0,.64,-.04,.06,.68,.1,kit.water);}if(v===2)for(let i=0;i<5;i++){const a=i*1.25;orb(Math.sin(a)*.26,.3,Math.cos(a)*.26,.16,kit.flower);}}
+ if(kind==="statue") {slab(0,.1,0,.75,.2,.75,kit.stone);if(v===0){orb(0,.52,0,.32);orb(.23,.8,0,.18);const beak=mesh(new THREE.ConeGeometry(.08,.2,6),kit.light,g,.42,.8,0);beak.rotation.z=-Math.PI/2;}if(v===1){const moon=mesh(new THREE.TorusGeometry(.43,.14,8,20,Math.PI*1.6),tint,g,0,.75,0);moon.rotation.z=.6;}if(v===2)for(let i=0;i<4;i++){const rock=orb(0,.28+i*.25,0,.3-i*.045);rock.scale.set(1.35,.6,1);}}
+ if(kind==="pot") {if(v===2)slab(0,.23,0,1.1,.46,.48);else cylinder(0,.23,0,.32,.24,.46);if(v===1){cylinder(0,.74,0,.12,.14,.65,kit.leaf);slab(.18,.73,0,.3,.09,.1,kit.leaf);}else for(let i=-1;i<=1;i++){slab(i*.25,.6,0,.035,.55,.035,kit.leaf);orb(i*.25,.88,0,v===0?.13:.19,v===0?kit.flower:kit.leaf);}}
+ if(kind==="pine") {cylinder(0,.65,0,.09,.15,1.3,kit.dark);for(let i=0;i<3+v;i++)mesh(new THREE.ConeGeometry(.7-i*.1,.85,8),v===1&&i===3?kit.stone:kit.leaf,g,0,1+i*.35,0);}
+ if(kind==="mushroom") {for(let i=0;i<3+v;i++){const a=i*2.2,x=Math.cos(a)*.36,z=Math.sin(a)*.36,h=.25+i*.09;cylinder(x,h/2,z,.035,.06,h,kit.wood);const cap=orb(x,h,z,.18+i*.02);cap.scale.y=.5;if(v!==1)orb(x+.04,h+.08,z,.04,kit.light);}}
+ if(kind==="rock") {for(let i=0;i<(v===0?1:5);i++){const a=i*2.4,x=Math.cos(a)*.35,z=Math.sin(a)*.35;if(v===1)mesh(new THREE.ConeGeometry(.16,.7+(i%2)*.35,5),tint,g,x,.4,z);else{const rock=orb(v===0?0:x,v===0?.32:.12,v===0?0:z,v===0?.56:.22,kit.stone);rock.scale.y=.65;}}if(v===0)orb(-.15,.52,0,.25,kit.leaf);}
+ if(kind==="rug") {if(v===1)cylinder(0,.02,0,1.35,1.35,.035,tint,32);else{slab(0,.02,0,2.8,.035,2.8);for(let i=-2;i<=2;i++)slab(i*.5,.044,0,.07,.012,2.75,kit.wood);if(v===0)for(let i=-2;i<=2;i++)slab(0,.05,i*.5,2.75,.01,.07,kit.flower);}if(v===2)cylinder(0,.14,0,.4,.43,.2,kit.leaf);}
+ if(kind==="fence") {for(const x of [-.58,.58])slab(x,.53,0,.12,1.06,.12);for(const y of [.3,.75])slab(0,y,0,1.35,.1,.1);if(v!==1)for(let i=-2;i<=2;i++){slab(i*.23,.58,0,.08,1,.08);if(v===2)orb(i*.23,.72+Math.sin(i)*.15,.04,.16,kit.leaf);}}
+ if(kind==="sign") {slab(0,.6,0,.1,1.2,.1,kit.dark);if(v===0)slab(0,1.05,0,1.1,.5,.09);if(v===1){slab(.15,1.2,0,.95,.23,.09);slab(-.15,.85,0,.95,.23,.09);}if(v===2){slab(0,.78,0,.85,1.1,.08,kit.dark);for(let i=0;i<4;i++)slab(0,.5+i*.17,.05,.55,.028,.02,kit.light);}}
+ if(kind==="feeder") {if(v===0){slab(0,.65,0,.08,1.3,.08,kit.dark);slab(0,1.25,0,.6,.09,.6);mesh(new THREE.ConeGeometry(.49,.35,4),tint,g,0,1.65,0);for(const x of [-.23,.23])slab(x,1.43,0,.05,.4,.05);}if(v===1){slab(0,.18,0,1.15,.2,.5);for(const x of [-.3,.3]){cylinder(x,.33,0,.2,.15,.16,kit.stone);cylinder(x,.42,0,.16,.16,.02,kit.water);}}if(v===2){cylinder(0,.16,0,.62,.5,.32);cylinder(0,.34,0,.5,.5,.06,kit.flower);}}
+ if(kind==="basket") {if(v===2)slab(0,.25,0,1,.5,.7);else cylinder(0,.25,0,.5,.4,.5);if(v===0)for(let i=0;i<5;i++)orb(Math.sin(i*2)*.3,.53,Math.cos(i*2)*.3,.13,i%2?kit.flower:kit.leaf);if(v===1){const handle=mesh(new THREE.TorusGeometry(.35,.035,6,16,Math.PI),kit.wood,g,0,.48,0);handle.rotation.z=0;}if(v===2)for(let i=-1;i<=1;i++)slab(i*.2,.7,0,.07,.8,.07,kit.dark);}
+ if(kind==="gazebo") {for(const x of [-1.15,1.15])for(const z of [-1.15,1.15])slab(x,1.15,z,.13,2.3,.13,kit.wood);mesh(new THREE.ConeGeometry(1.8,.7,v===2?8:4),tint,g,0,2.58,0);if(v===1)for(let i=0;i<10;i++)orb(Math.sin(i*.63)*1.4,2.3,Math.cos(i*.63)*1.4,.23,i%2?kit.flower:kit.leaf);if(v===2){cylinder(0,.65,0,.65,.65,.1,kit.wood);cylinder(0,.3,0,.12,.18,.6,kit.dark);}}
+ if(kind==="telescope") {if(v===0){for(let i=0;i<3;i++){const a=i*2.1;const leg=slab(Math.sin(a)*.18,.5,Math.cos(a)*.18,.06,1,.06,kit.dark);leg.rotation.z=Math.sin(a)*.35;leg.rotation.x=Math.cos(a)*.35;}const tube=cylinder(0,1.22,0,.15,.19,.9);tube.rotation.z=.8;orb(-.35,1.55,0,.16,kit.water);}else{slab(0,.85,0,.09,1.7,.09,kit.dark);orb(0,1.8,0,.24,kit.light);if(v===2){slab(0,1.55,0,1,.06,.06,kit.dark);for(const x of [-.45,.45])orb(x,1.7,0,.18,kit.light);}}}
+}
